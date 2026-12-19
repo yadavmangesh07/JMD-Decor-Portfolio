@@ -197,7 +197,7 @@ export default function QuoteDrawer({ onClose, onSent }: QuoteDrawerProps) {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Priya Sharma"
+                placeholder="Please Enter Your Name Here"
                 className="w-full border border-[var(--line)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--fg)] outline-none transition-colors focus:border-[var(--accent)]"
               />
             </label>
