@@ -1,0 +1,350 @@
+@import "tailwindcss";
+
+@property --bl {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 14px;
+}
+
+@property --mx {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 72%;
+}
+
+@property --my {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 26%;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #f3f0f0;
+  --bg-2: #eae4e4;
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.78);
+  --fg: #1d1819;
+  --fg-2: #5b5254;
+  --fg-3: #7f7476;
+  --line: rgba(29, 24, 25, 0.14);
+  --line-strong: rgba(29, 24, 25, 0.28);
+  --accent: #d9141e;
+  --accent-deep: #b80f18;
+  --glow: rgba(217, 20, 30, 0.45);
+  --why: #ce121c;
+  --plate: #171213;
+  --plate-2: #221c1d;
+  --plate-fg: #f5eeee;
+  --plate-muted: rgba(245, 238, 238, 0.68);
+  --plate-line: rgba(245, 238, 238, 0.15);
+  --slate: #2f2b2c;
+  --jmd-red: #ec1c24;
+  --jmd-dark: #9b2328;
+  --f-display: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif;
+  --f-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-mono: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  --gut: 52px;
+  --frame: 10px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0c090a;
+  --bg-2: #141011;
+  --surface: #1a1516;
+  --surface-glass: rgba(20, 16, 17, 0.78);
+  --fg: #f5efef;
+  --fg-2: #b9adb0;
+  --fg-3: #8c8083;
+  --line: rgba(245, 239, 239, 0.13);
+  --line-strong: rgba(245, 239, 239, 0.28);
+  --accent: #ff3a45;
+  --accent-deep: #e01f2b;
+  --glow: rgba(255, 58, 69, 0.56);
+  --plate: #120e0f;
+  --plate-2: #1c1617;
+  --slate: #272223;
+  --jmd-red: #ff313c;
+  --jmd-dark: #c93c43;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 84px);
+    overscroll-behavior-y: none;
+    background: var(--bg);
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--f-body);
+    font-size: 1rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background-color 0.35s ease, color 0.35s ease;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--f-display);
+  }
+
+  .font-mono-tech {
+    font-family: var(--f-mono);
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1520px;
+    margin-inline: auto;
+    padding-left: max(var(--gut), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--gut), env(safe-area-inset-right, 0px));
+  }
+
+  /* ---------- Corner drafting brackets ---------- */
+  .brk {
+    position: relative;
+  }
+
+  .brk::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    pointer-events: none;
+    z-index: 3;
+    --c: var(--accent);
+    background:
+      linear-gradient(var(--c), var(--c)) 0 0 / var(--bl) 2px,
+      linear-gradient(var(--c), var(--c)) 0 0 / 2px var(--bl),
+      linear-gradient(var(--c), var(--c)) 100% 0 / var(--bl) 2px,
+      linear-gradient(var(--c), var(--c)) 100% 0 / 2px var(--bl),
+      linear-gradient(var(--c), var(--c)) 0 100% / var(--bl) 2px,
+      linear-gradient(var(--c), var(--c)) 0 100% / 2px var(--bl),
+      linear-gradient(var(--c), var(--c)) 100% 100% / var(--bl) 2px,
+      linear-gradient(var(--c), var(--c)) 100% 100% / 2px var(--bl);
+    background-repeat: no-repeat;
+    opacity: 0.72;
+    transition: --bl 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  }
+
+  .brk:hover::before,
+  .brk:focus-within::before {
+    --bl: 32px;
+    opacity: 1;
+  }
+
+  /* ---------- Chamfered button ---------- */
+  .btn-chamfer {
+    clip-path: polygon(
+      11px 0,
+      100% 0,
+      100% calc(100% - 11px),
+      calc(100% - 11px) 100%,
+      0 100%,
+      0 11px
+    );
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease, background-color 0.25s ease;
+  }
+
+  .btn-chamfer:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+  }
+
+  .btn-chamfer:active {
+    transform: translateY(0) scale(0.985);
+  }
+
+  /* ---------- Subtle architectural grid & ambient glow ---------- */
+  .hero-surface {
+    position: relative;
+    overflow: clip;
+    transition: --mx 0.85s cubic-bezier(0.22, 1, 0.36, 1), --my 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hero-surface::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(52% 58% at var(--mx) var(--my), var(--glow), transparent 72%);
+    opacity: 0.22;
+  }
+
+  .hero-surface::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.45;
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 80px,
+      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 80px 100%;
+    -webkit-mask-image: radial-gradient(74% 82% at 68% 42%, #000, transparent 78%);
+    mask-image: radial-gradient(74% 82% at 68% 42%, #000, transparent 78%);
+  }
+
+  /* ---------- Neon sign cabinet ---------- */
+  .sign-cabinet {
+    --lit:
+      0 0 0.04em #fff,
+      0 0 0.12em var(--accent),
+      0 0 0.32em var(--accent),
+      0 0 0.72em var(--glow);
+    display: inline-flex;
+    position: relative;
+    padding: 0.02em 0.2em 0.09em;
+    background: var(--plate);
+    box-shadow:
+      0 22px 60px -20px var(--glow),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  .sign-cabinet::before,
+  .sign-cabinet::after {
+    content: '';
+    position: absolute;
+    top: -0.26em;
+    width: 2px;
+    height: 0.26em;
+    background: var(--fg-2);
+    opacity: 0.65;
+  }
+
+  .sign-cabinet::before {
+    left: 16%;
+  }
+
+  .sign-cabinet::after {
+    right: 16%;
+  }
+
+  .sign-letter {
+    color: #fff;
+    text-shadow: var(--lit);
+    animation: neon-ignite 1.65s linear both;
+    animation-delay: calc(0.65s + var(--k) * 140ms);
+  }
+
+  /* ---------- Drafting ruler rail ---------- */
+  .ruler-ticks {
+    background:
+      linear-gradient(to bottom, var(--fg) 1px, transparent 1px) 0 0 / 16px 80px repeat-y,
+      linear-gradient(to bottom, var(--fg-2) 1px, transparent 1px) 0 0 / 8px 8px repeat-y;
+  }
+
+  /* ---------- Hollow outline typography ---------- */
+  .text-stroke-fg {
+    color: transparent;
+    -webkit-text-stroke: 1.4px var(--fg);
+  }
+
+  .text-stroke-plate {
+    color: transparent;
+    -webkit-text-stroke: 1.4px rgba(245, 238, 238, 0.52);
+  }
+
+  /* ---------- Marquee tracks ---------- */
+  .mq-track-left {
+    animation: marquee-left var(--mq-dur, 28s) linear infinite;
+  }
+
+  .mq-track-right {
+    animation: marquee-right var(--mq-dur, 36s) linear infinite;
+  }
+
+  .mq-paused .mq-track-left,
+  .mq-paused .mq-track-right,
+  .mq-group:hover .mq-track-left,
+  .mq-group:hover .mq-track-right {
+    animation-play-state: paused;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes neon-ignite {
+  0% { opacity: 0.12; text-shadow: none; }
+  8% { opacity: 1; text-shadow: var(--lit); }
+  11% { opacity: 0.18; text-shadow: none; }
+  20% { opacity: 1; text-shadow: var(--lit); }
+  24% { opacity: 0.35; text-shadow: none; }
+  32%, 100% { opacity: 1; text-shadow: var(--lit); }
+}
+
+@keyframes marquee-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes marquee-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+/* ---------- Responsive container padding ---------- */
+@media (max-width: 1120px) {
+  :root {
+    --gut: 30px;
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --gut: 20px;
+    --frame: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+  }
+}
