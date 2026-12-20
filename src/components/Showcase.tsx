@@ -8,7 +8,7 @@ import {
   type ShowcaseItem,
 } from '../data/site';
 import { TiltCard } from './TiltCard';
-import { ShowcaseRing3D } from './three/ShowcaseRing3D';
+import { FeaturedDeck } from './FeaturedDeck';
 
 interface ShowcaseProps {
   onSelectItem: (item: ShowcaseItem, visibleItems: ShowcaseItem[]) => void;
@@ -233,13 +233,13 @@ export function Showcase({ onSelectItem, onScrollTo }: ShowcaseProps) {
             </h2>
           </motion.div>
           <p className="max-w-[46ch] text-[0.98rem] text-[var(--fg-2)] lg:justify-self-end lg:text-right">
-            Spin our featured 3D exhibition ring or scroll through all three chapters below. Tap
-            any photo to inspect full size.
+            Hover the featured index or swipe the spotlight, then browse all three chapters below.
+            Tap any photo to inspect full size.
           </p>
         </div>
 
-        {/* Interactive 3D Exhibition Lightbox Ring */}
-        <ShowcaseRing3D
+        {/* Modern Editorial Featured Spotlight Deck */}
+        <FeaturedDeck
           items={featuredItems}
           onSelectItem={(item) => onSelectItem(item, SHOWCASE_ITEMS)}
         />
@@ -248,7 +248,7 @@ export function Showcase({ onSelectItem, onScrollTo }: ShowcaseProps) {
       {/* Sticky Auto-Switching Tab Bar */}
       <div
         ref={tabBarRef}
-        className="sticky z-40 mt-8 border-y border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl transition-colors"
+        className="sticky z-40 mt-8 border-y border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md transition-colors"
         style={{ top: 'var(--nav-h, 80px)' }}
       >
         <div className="wrap flex items-center justify-between gap-4 py-3">
