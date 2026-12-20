@@ -330,6 +330,28 @@
     display: none;
   }
 
+  /* ---------- Open-canvas official brand logo styling ---------- */
+  .brand-logo-mono {
+    filter: brightness(0);
+    opacity: 0.78;
+    transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+  }
+
+  :root[data-theme='dark'] .brand-logo-mono {
+    filter: brightness(0) invert(1);
+    opacity: 0.84;
+  }
+
+  .brand-logo-color {
+    opacity: 0.92;
+    transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .brand-logo-mono,
+  .group:hover .brand-logo-color {
+    opacity: 1;
+  }
+
   /* ---------- Ambient subtle hero studio rim glow ---------- */
   .studio-halo {
     background:

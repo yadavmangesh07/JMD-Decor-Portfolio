@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -62,13 +62,53 @@ function CopyButton({ value, onCopy }: { value: string; onCopy: (text: string) =
   );
 }
 
+function getIstWorkshopStatus(now: Date = new Date()): { isOpen: boolean; subtitle: string } {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(now);
+
+  const weekday = parts.find((p) => p.type === 'weekday')?.value ?? 'Mon';
+  const rawHour = Number(parts.find((p) => p.type === 'hour')?.value ?? '0');
+  const hour = rawHour === 24 ? 0 : rawHour;
+  const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? '0');
+  const totalMinutes = hour * 60 + minute;
+
+  const isSunday = weekday === 'Sun';
+  const openStart = 9 * 60 + 30; // 9:30 AM IST
+  const openEnd = 20 * 60 + 30; // 8:30 PM IST
+  const isOpen = !isSunday && totalMinutes >= openStart && totalMinutes < openEnd;
+
+  if (isOpen) {
+    return { isOpen: true, subtitle: 'Mon – Sat · 9:30 AM – 8:30 PM IST' };
+  }
+  if (isSunday || (weekday === 'Sat' && totalMinutes >= openEnd)) {
+    return { isOpen: false, subtitle: 'Opens Mon · 9:30 AM IST' };
+  }
+  if (totalMinutes < openStart) {
+    return { isOpen: false, subtitle: 'Opens today · 9:30 AM IST' };
+  }
+  return { isOpen: false, subtitle: 'Opens tomorrow · 9:30 AM IST' };
+}
+
 export function Contact({ onCopy, onOpenQuote }: ContactProps) {
-  const [tab, setTab] = useState<'brief' | 'directory'>('brief');
+  const [tab, setTab] = useState<'directory' | 'brief'>('directory');
+  const [status, setStatus] = useState(() => getIstWorkshopStatus());
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [location, setLocation] = useState('');
   const [selectedType, setSelectedType] = useState<string>('ACP Facade');
   const [notes, setNotes] = useState('');
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setStatus(getIstWorkshopStatus());
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const buildBriefText = () => {
     const lines = [
@@ -161,10 +201,25 @@ export function Contact({ onCopy, onOpenQuote }: ContactProps) {
             {/* Workshop status & quick reach card */}
             <div className="mt-7 border border-[var(--plate-line)] bg-[var(--plate)] p-6 text-[var(--plate-fg)]">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-                <span className="font-mono-tech inline-flex items-center gap-2 text-[0.64rem] font-medium tracking-[0.18em] text-emerald-400 uppercase">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                  Workshop Open · Accepting Briefs
-                </span>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono-tech text-[0.64rem] font-medium tracking-[0.16em] uppercase">
+                  <span
+                    className={`inline-flex items-center gap-2 ${
+                      status.isOpen ? 'text-emerald-400' : 'text-amber-300'
+                    }`}
+                  >
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        status.isOpen ? 'bg-emerald-400' : 'bg-amber-300'
+                      }`}
+                    />
+                    {status.isOpen ? 'Workshop Open' : 'Workshop Closed'}
+                  </span>
+                  <span className="text-white/25" aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-2 text-emerald-400">
+                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                    Accepting Briefs
+                  </span>
+                </div>
                 <span className="font-mono-tech text-[0.6rem] tracking-[0.14em] text-white/55 uppercase">
                   Goregaon (W), Mumbai
                 </span>
@@ -190,9 +245,14 @@ export function Contact({ onCopy, onOpenQuote }: ContactProps) {
                 ))}
               </div>
 
-              <div className="mt-4 flex items-center gap-2.5 font-mono-tech text-[0.62rem] tracking-[0.12em] text-white/60 uppercase">
-                <Clock className="h-3.5 w-3.5 text-[#ff5a62]" aria-hidden="true" />
-                <span>Mon – Sat · 9:30 AM – 7:30 PM IST</span>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[0.62rem] tracking-[0.12em] text-white/60 uppercase">
+                <span className="inline-flex items-center gap-2">
+                  <Clock className="h-3.5 w-3.5 text-[#ff5a62]" aria-hidden="true" />
+                  <span>Mon – Sat · 9:30 AM – 8:30 PM IST</span>
+                </span>
+                {!status.isOpen && (
+                  <span className="text-amber-300/90">{status.subtitle}</span>
+                )}
               </div>
             </div>
 
@@ -219,7 +279,7 @@ export function Contact({ onCopy, onOpenQuote }: ContactProps) {
             </div>
           </motion.div>
 
-          {/* Right Column: Interactive Quick Brief Form + Full Studio Directory Tabs */}
+          {/* Right Column: Interactive Studio Directory (default) & Quick Brief Tabs */}
           <motion.div
             initial={{ opacity: 0, y: 22 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -228,15 +288,15 @@ export function Contact({ onCopy, onOpenQuote }: ContactProps) {
             className="brk min-w-0 border-2 border-[var(--fg)] bg-[var(--surface)]"
             style={{ '--bl': '20px' } as React.CSSProperties}
           >
-            {/* Tab Bar */}
+            {/* Tab Bar: Studio Directory FIRST & default */}
             <div
               role="tablist"
               aria-label="Contact options"
               className="grid grid-cols-2 border-b-2 border-[var(--fg)]"
             >
               {[
-                { id: 'brief' as const, label: '01 · Quick Brief' },
-                { id: 'directory' as const, label: '02 · Studio Directory' },
+                { id: 'directory' as const, label: '01 · Studio Directory' },
+                { id: 'brief' as const, label: '02 · Quick Brief' },
               ].map((t) => {
                 const active = tab === t.id;
                 return (

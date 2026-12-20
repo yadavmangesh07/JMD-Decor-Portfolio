@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { SHOWCASE_ITEMS, type ShowcaseItem } from '../data/site';
@@ -6,30 +7,177 @@ import { BrandLogoMark } from './BrandMarks';
 interface BrandEntry {
   name: string;
   sector: string;
+  logoUrl?: string;
+  /** True for dark monochrome SVGs that should invert cleanly in dark mode */
+  mono?: boolean;
   showcaseId?: string;
 }
 
 const BRANDS: BrandEntry[] = [
-  { name: 'Nykaa Luxe', sector: 'Luxury Beauty', showcaseId: 'nykaa-luxe' },
-  { name: 'Godrej Nature’s Basket', sector: 'Gourmet Retail', showcaseId: 'godrej' },
-  { name: 'Mango', sector: 'Fashion Retail', showcaseId: 'mango' },
-  { name: 'GAP', sector: 'Global Apparel', showcaseId: 'gap' },
-  { name: 'NEXT', sector: 'Fashion Storefront', showcaseId: 'next-storefront' },
-  { name: 'Nautica', sector: 'Lifestyle Apparel', showcaseId: 'nautica' },
-  { name: 'MR. D.I.Y.', sector: 'Home & Hardware', showcaseId: 'mrdiy' },
-  { name: 'LUSH', sector: 'Fresh Cosmetics', showcaseId: 'lush' },
-  { name: 'Palmonas', sector: 'Demi-Fine Jewellery', showcaseId: 'palmonas-fascia' },
-  { name: 'Smartworks', sector: 'Corporate Workspace', showcaseId: 'smartworks-rooftop' },
-  { name: 'Wonderchef', sector: 'Kitchen Appliances', showcaseId: 'lightbox' },
-  { name: 'Ballantine’s', sector: 'Spirits & Lounges', showcaseId: 'ballantines' },
-  { name: 'Hypercity', sector: 'Hypermarket', showcaseId: 'hypercity' },
-  { name: 'Big Bazaar', sector: 'Retail Chain', showcaseId: 'bigbazaar' },
-  { name: 'Brand Factory', sector: 'Fashion Outlet', showcaseId: 'brandfactory' },
-  { name: 'Only Vimal', sector: 'Heritage Menswear', showcaseId: 'vimal' },
+  {
+    name: 'Nykaa Luxe',
+    sector: 'Luxury Beauty',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/00/Nykaa_New_Logo.svg',
+    showcaseId: 'nykaa-luxe',
+  },
+  {
+    name: 'Godrej Nature’s Basket',
+    sector: 'Gourmet Retail',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/9/97/Godrej_Logo.svg',
+    showcaseId: 'godrej',
+  },
+  {
+    name: 'Mango',
+    sector: 'Fashion Retail',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/1/1c/Logo_of_Mango_(new).svg',
+    mono: true,
+    showcaseId: 'mango',
+  },
+  {
+    name: 'GAP',
+    sector: 'Global Apparel',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/6/69/Gap_logo.svg',
+    showcaseId: 'gap',
+  },
+  {
+    name: 'NEXT',
+    sector: 'Fashion Storefront',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/81/Next_logo.svg',
+    mono: true,
+    showcaseId: 'next-storefront',
+  },
+  {
+    name: 'Nautica',
+    sector: 'Lifestyle Apparel',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/c/c0/Nautica-logo.svg',
+    mono: true,
+    showcaseId: 'nautica',
+  },
+  {
+    name: 'MR. D.I.Y.',
+    sector: 'Home & Hardware',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/c/c2/MR.DIY_logo.png',
+    showcaseId: 'mrdiy',
+  },
+  {
+    name: 'LUSH',
+    sector: 'Fresh Cosmetics',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/8c/Lush_logo.svg',
+    mono: true,
+    showcaseId: 'lush',
+  },
+  {
+    name: 'Palmonas',
+    sector: 'Demi-Fine Jewellery',
+    showcaseId: 'palmonas-fascia',
+  },
+  {
+    name: 'Smartworks',
+    sector: 'Corporate Workspace',
+    showcaseId: 'smartworks-rooftop',
+  },
+  {
+    name: 'Wonderchef',
+    sector: 'Kitchen Appliances',
+    showcaseId: 'lightbox',
+  },
+  {
+    name: 'Ballantine’s',
+    sector: 'Spirits & Lounges',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/3/3a/Ballantine%27s_logo.svg',
+    mono: true,
+    showcaseId: 'ballantines',
+  },
+  {
+    name: 'Hypercity',
+    sector: 'Hypermarket',
+    showcaseId: 'hypercity',
+  },
+  {
+    name: 'Big Bazaar',
+    sector: 'Retail Chain',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/c/c2/Big_Bazaar_Logo.svg',
+    showcaseId: 'bigbazaar',
+  },
+  {
+    name: 'Brand Factory',
+    sector: 'Fashion Outlet',
+    showcaseId: 'brandfactory',
+  },
+  {
+    name: 'Only Vimal',
+    sector: 'Heritage Menswear',
+    showcaseId: 'vimal',
+  },
 ];
 
 interface ClientsProps {
   onSelectItem: (item: ShowcaseItem, visibleItems: ShowcaseItem[]) => void;
+}
+
+function BrandItem({
+  brand,
+  idx,
+  onSelect,
+}: {
+  brand: BrandEntry;
+  idx: number;
+  onSelect: (entry: BrandEntry) => void;
+}) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const showOfficialImg = Boolean(brand.logoUrl) && !imgFailed;
+
+  return (
+    <motion.button
+      type="button"
+      onClick={() => onSelect(brand)}
+      initial={{ opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.4, delay: (idx % 4) * 0.04, ease: [0.22, 1, 0.36, 1] }}
+      data-cursor="VIEW"
+      className="group relative flex cursor-pointer flex-col items-center justify-center px-4 py-8 text-center transition-colors sm:py-10"
+    >
+      {/* Floating official SVG logo directly on open canvas (NO boxes!) */}
+      <div className="flex h-12 w-full max-w-[164px] items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:scale-[1.06]">
+        {showOfficialImg ? (
+          <img
+            src={brand.logoUrl}
+            alt={`${brand.name} logo`}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className={`max-h-10 w-auto max-w-full object-contain ${
+              brand.mono ? 'brand-logo-mono' : 'brand-logo-color'
+            }`}
+          />
+        ) : (
+          <div className="opacity-85 transition-opacity group-hover:opacity-100">
+            <BrandLogoMark name={brand.name} />
+          </div>
+        )}
+      </div>
+
+      {/* Crisp minimal name + sector underneath */}
+      <span className="mt-4 inline-flex items-center gap-1.5 font-mono-tech text-[0.68rem] font-medium tracking-[0.14em] text-[var(--fg)] uppercase transition-colors group-hover:text-[var(--accent)]">
+        {brand.name}
+        <ArrowUpRight
+          className="h-3 w-3 opacity-0 transition-all duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
+          aria-hidden="true"
+        />
+      </span>
+      <span className="mt-1 font-mono-tech text-[0.58rem] tracking-[0.14em] text-[var(--fg-3)] uppercase">
+        {brand.sector}
+      </span>
+
+      {/* Razor-thin bottom hairline that illuminates crimson on hover */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute right-6 bottom-0 left-6 h-px bg-[var(--line)] transition-colors duration-300 group-hover:bg-[var(--accent)]"
+      />
+    </motion.button>
+  );
 }
 
 export function Clients({ onSelectItem }: ClientsProps) {
@@ -43,7 +191,7 @@ export function Clients({ onSelectItem }: ClientsProps) {
     <section
       id="clients"
       aria-label="Brands we have worked for"
-      className="border-y border-[var(--line)] bg-[var(--bg)] py-[clamp(68px,9vw,124px)]"
+      className="bg-[var(--bg)] py-[clamp(76px,10vw,136px)]"
     >
       <div className="wrap">
         <p className="font-mono-tech mb-7 flex items-center gap-3 text-[0.76rem] font-medium tracking-[0.2em] text-[var(--accent)] uppercase">
@@ -64,60 +212,23 @@ export function Clients({ onSelectItem }: ClientsProps) {
           </motion.div>
           <p className="max-w-[46ch] text-[0.98rem] text-[var(--fg-2)] lg:justify-self-end lg:text-right">
             Trusted by leading retail chains, luxury houses, corporate workspaces, and hospitality
-            venues across Mumbai &amp; India. Tap any brand to view its completed signage.
+            venues across Mumbai &amp; India. Tap any brand to inspect its completed signage.
           </p>
         </div>
 
-        {/* Architectural Framed Brand Plaque Grid with Logos + Clear Names */}
-        <div className="mt-12 grid grid-cols-2 border-t border-l border-[var(--line-strong)] sm:grid-cols-3 lg:grid-cols-4">
-          {BRANDS.map((brand, idx) => {
-            const match = brand.showcaseId
-              ? SHOWCASE_ITEMS.find((item) => item.id === brand.showcaseId)
-              : undefined;
-
-            return (
-              <motion.button
-                key={brand.name}
-                type="button"
-                onClick={() => handleBrandClick(brand)}
-                disabled={!match}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.4, delay: (idx % 4) * 0.04, ease: [0.22, 1, 0.36, 1] }}
-                data-cursor={match ? 'VIEW' : undefined}
-                className="group relative flex min-h-[160px] cursor-pointer flex-col justify-between border-r border-b border-[var(--line-strong)] bg-[var(--surface)] p-5 text-left transition-colors duration-250 hover:bg-[var(--plate)] hover:text-[#f5eeee] disabled:cursor-default sm:min-h-[178px] sm:p-6"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="font-mono-tech text-[0.58rem] tracking-[0.14em] text-[var(--fg-3)] uppercase transition-colors group-hover:text-white/55">
-                    {String(idx + 1).padStart(2, '0')} · {brand.sector}
-                  </span>
-                  {match && (
-                    <ArrowUpRight
-                      className="h-4 w-4 shrink-0 text-[var(--accent)] opacity-55 transition-all duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
-                      aria-hidden="true"
-                    />
-                  )}
-                </div>
-
-                {/* Crisp Brand Logo Mark */}
-                <div className="my-3 flex min-h-[44px] items-center justify-center rounded-sm bg-[var(--bg-2)]/65 px-3 py-2 transition-colors group-hover:bg-white/10">
-                  <BrandLogoMark name={brand.name} />
-                </div>
-
-                {/* Always-visible Brand Name */}
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-display text-[1.22rem] leading-none font-bold tracking-[0.02em] uppercase">
-                    {brand.name}
-                  </p>
-                  <span className="h-[2px] w-4 shrink-0 bg-[var(--accent)] transition-all duration-300 group-hover:w-8" />
-                </div>
-              </motion.button>
-            );
-          })}
+        {/* Clean Open-Canvas Editorial Logo Showcase (zero boxed grid look!) */}
+        <div className="mt-14 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 md:gap-x-8 lg:grid-cols-4">
+          {BRANDS.map((brand, idx) => (
+            <BrandItem
+              key={brand.name}
+              brand={brand}
+              idx={idx}
+              onSelect={handleBrandClick}
+            />
+          ))}
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 font-mono-tech text-[0.66rem] tracking-[0.16em] text-[var(--fg-2)] uppercase">
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 font-mono-tech text-[0.66rem] tracking-[0.16em] text-[var(--fg-2)] uppercase">
           <span>{BRANDS.length}+ Featured Brand Partnerships</span>
           <span className="text-[var(--accent)]">Retail · Luxury · Corporate · Hospitality</span>
         </div>
