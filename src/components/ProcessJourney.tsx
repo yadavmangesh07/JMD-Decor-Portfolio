@@ -95,7 +95,7 @@ function RailStation({
           aria-hidden="true"
           className="pointer-events-none absolute top-5 right-0 bottom-5 w-px bg-white/10"
         >
-          <span className="font-mono-tech absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 bg-[#141011] px-2 text-[0.52rem] tracking-[0.2em] text-white/35 uppercase whitespace-nowrap">
+          <span className="font-mono-tech absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 bg-[#141011] px-2 text-[0.52rem] tracking-[0.2em] text-white/60 uppercase whitespace-nowrap">
             {stage.num} → {PROCESS_STAGES[idx + 1].num}
           </span>
         </div>
@@ -207,7 +207,7 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
                       aria-label={`Jump to stage ${stage.num}: ${stage.title}`}
                       className={`absolute top-6 -left-9 grid h-7 w-7 cursor-pointer place-items-center rounded-full border-2 transition-all duration-300 sm:-left-11 sm:h-8 sm:w-8 lg:top-1/2 lg:-translate-y-1/2 ${
                         isActive
-                          ? 'scale-110 border-[var(--accent)] bg-[var(--accent)] text-white shadow-[0_0_0_5px_rgba(217,20,30,0.18)]'
+                          ? 'scale-110 border-[var(--accent-solid)] bg-[var(--accent-solid)] text-white shadow-[0_0_0_5px_rgba(217,20,30,0.18)]'
                           : isDone
                             ? 'border-[var(--accent)] bg-[var(--bg-2)] text-[var(--accent)]'
                             : 'border-[var(--line-strong)] bg-[var(--surface)] text-[var(--fg-3)] hover:border-[var(--accent)]'
@@ -229,7 +229,7 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
                           ? 'border-[var(--accent)] bg-[var(--surface)] opacity-100 shadow-lg lg:translate-x-1'
                           : isDone
                             ? 'border-[var(--line-strong)] bg-[var(--surface)]/85 opacity-85 hover:opacity-100'
-                            : 'border-[var(--line)] bg-[var(--surface)]/65 opacity-65 hover:opacity-100'
+                            : 'border-[var(--line)] bg-[var(--surface)]/65 opacity-80 hover:opacity-100'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -299,17 +299,17 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
                           key={st.id}
                           className="font-mono-tech flex h-5 items-center gap-2 text-[0.68rem] tracking-[0.16em] uppercase whitespace-nowrap"
                         >
-                          <span className="font-semibold text-[#ff5a62]">
+                          <span className="font-semibold text-[#ff6b73]">
                             {st.num} / {totalLabel}
                           </span>
-                          <span className="text-white/30">·</span>
+                          <span className="text-white/60">·</span>
                           <span className="text-white">{st.title}</span>
                         </div>
                       ))}
                     </motion.div>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-3 font-mono-tech text-[0.6rem] tracking-[0.14em] text-white/55 uppercase">
+                <div className="flex shrink-0 items-center gap-3 font-mono-tech text-[0.6rem] tracking-[0.14em] text-white/75 uppercase">
                   <div className="h-5 overflow-hidden">
                     <motion.div
                       animate={{ y: -activeIdx * 20 }}
@@ -322,7 +322,7 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
                       ))}
                     </motion.div>
                   </div>
-                  <span ref={pctRef} className="w-8 text-right text-[#ff5a62] tabular-nums">
+                  <span ref={pctRef} className="w-8 text-right text-[#ff6b73] tabular-nums">
                     0%
                   </span>
                 </div>
@@ -380,7 +380,7 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
               {/* Bottom Stage Stepper Controls */}
               <div className="border-t border-white/10 bg-black/35 px-4 py-3">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex flex-nowrap gap-0.5 overflow-x-auto" role="tablist">
+                  <div className="flex flex-nowrap gap-0.5 overflow-x-auto" role="tablist" aria-label="Jump to process stage">
                     {PROCESS_STAGES.map((stage, idx) => {
                       const active = idx === activeIdx;
                       return (
@@ -391,14 +391,14 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
                           aria-selected={active}
                           onClick={() => jumpToStage(idx)}
                           className={`font-mono-tech relative shrink-0 cursor-pointer px-2.5 py-1.5 text-[0.6rem] tracking-[0.1em] uppercase transition-colors ${
-                            active ? 'text-white' : 'text-white/50 hover:text-white'
+                            active ? 'text-white' : 'text-white/65 hover:text-white'
                           }`}
                         >
                           {active && (
                             <motion.span
                               layoutId="process-stage-pill"
                               transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                              className="absolute inset-0 bg-[var(--accent)]"
+                              className="absolute inset-0 bg-[var(--accent-solid)]"
                             />
                           )}
                           <span className="relative z-10">{stage.shortTitle}</span>
@@ -410,7 +410,7 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
                   <button
                     type="button"
                     onClick={onOpenQuote}
-                    className="font-mono-tech inline-flex shrink-0 cursor-pointer items-center gap-1 text-[0.62rem] font-medium tracking-[0.12em] text-[#ff5a62] uppercase hover:text-white"
+                    className="font-mono-tech inline-flex shrink-0 cursor-pointer items-center gap-1 text-[0.62rem] font-medium tracking-[0.12em] text-[#ff6b73] uppercase hover:text-white"
                   >
                     <span>Quote</span>
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />

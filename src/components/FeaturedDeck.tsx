@@ -95,21 +95,23 @@ export function FeaturedDeck({ items, onSelectItem }: FeaturedDeckProps) {
         }
       }}
       tabIndex={0}
+      role="region"
+      aria-roledescription="carousel"
       aria-label="Featured installations showcase"
       className="mt-10 overflow-hidden border border-[var(--line-strong)] bg-[var(--plate)] text-[var(--plate-fg)] shadow-xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
     >
       {/* Top minimal telemetry header + live auto-progress hairline */}
-      <div className="relative flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3 font-mono-tech text-[0.62rem] tracking-[0.18em] text-white/65 uppercase">
+      <div className="relative flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3 font-mono-tech text-[0.62rem] tracking-[0.18em] text-white/75 uppercase">
         <span className="inline-flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
           Featured Spotlight
         </span>
 
         <div className="flex items-center gap-4">
-          <span className="hidden text-white/45 sm:inline">Hover index or use arrows</span>
+          <span className="hidden text-white/60 sm:inline">Hover index or use arrows</span>
           <span className="tabular-nums text-white">
             {String(activeIdx + 1).padStart(2, '0')}{' '}
-            <span className="text-white/35">/ {String(count).padStart(2, '0')}</span>
+            <span className="text-white/60">/ {String(count).padStart(2, '0')}</span>
           </span>
         </div>
 
@@ -167,7 +169,7 @@ export function FeaturedDeck({ items, onSelectItem }: FeaturedDeckProps) {
                 alt={`${activeItem.name} — ${activeItem.tag}`}
                 width={activeItem.width}
                 height={activeItem.height}
-                loading="eager"
+                loading="lazy"
                 decoding="async"
                 draggable={false}
                 className="h-full w-full object-cover select-none"
@@ -188,7 +190,7 @@ export function FeaturedDeck({ items, onSelectItem }: FeaturedDeckProps) {
                 <span className="border border-white/25 bg-black/45 px-2 py-0.5 text-white/90 backdrop-blur-sm">
                   {CATEGORY_LABEL[activeItem.category]}
                 </span>
-                <span className="text-[#ff5a62]">{activeItem.tag}</span>
+                <span className="text-[#ff6b73]">{activeItem.tag}</span>
               </div>
 
               <div className="mt-2 overflow-hidden">
@@ -215,7 +217,7 @@ export function FeaturedDeck({ items, onSelectItem }: FeaturedDeckProps) {
                   step(-1);
                 }}
                 aria-label="Previous featured project"
-                className="grid h-10 w-10 cursor-pointer place-items-center border border-white/25 bg-black/45 text-white backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)]"
+                className="grid h-10 w-10 cursor-pointer place-items-center border border-white/25 bg-black/45 text-white backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-solid)]"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
@@ -226,7 +228,7 @@ export function FeaturedDeck({ items, onSelectItem }: FeaturedDeckProps) {
                   step(1);
                 }}
                 aria-label="Next featured project"
-                className="grid h-10 w-10 cursor-pointer place-items-center border border-white/25 bg-black/45 text-white backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent)]"
+                className="grid h-10 w-10 cursor-pointer place-items-center border border-white/25 bg-black/45 text-white backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-solid)]"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
@@ -237,7 +239,8 @@ export function FeaturedDeck({ items, onSelectItem }: FeaturedDeckProps) {
                   onSelectItem(activeItem);
                 }}
                 data-cursor="ZOOM"
-                className="font-mono-tech inline-flex h-10 cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 text-[0.62rem] font-semibold tracking-[0.14em] text-white uppercase transition-colors hover:bg-[var(--accent-deep)]"
+                aria-label={`Inspect ${activeItem.name} full size`}
+                className="font-mono-tech inline-flex h-10 cursor-pointer items-center gap-1.5 bg-[var(--accent-solid)] px-4 text-[0.62rem] font-semibold tracking-[0.14em] text-white uppercase transition-colors hover:bg-[var(--accent-deep)]"
               >
                 <span className="hidden sm:inline">Inspect</span>
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -268,7 +271,7 @@ export function FeaturedDeck({ items, onSelectItem }: FeaturedDeckProps) {
                 }}
                 data-cursor={active ? 'ZOOM' : 'VIEW'}
                 className={`group relative flex flex-1 cursor-pointer items-center justify-between gap-3 border-b border-white/8 px-5 py-3 text-left transition-colors last:border-b-0 ${
-                  active ? 'bg-white/[0.06] text-white' : 'bg-transparent text-white/60 hover:bg-white/[0.03] hover:text-white'
+                  active ? 'bg-white/[0.06] text-white' : 'bg-transparent text-white/70 hover:bg-white/[0.03] hover:text-white'
                 }`}
               >
                 {/* Crisp animated crimson active bar */}
@@ -283,7 +286,7 @@ export function FeaturedDeck({ items, onSelectItem }: FeaturedDeckProps) {
                   <div className="flex items-baseline gap-2.5">
                     <span
                       className={`font-mono-tech text-[0.6rem] tabular-nums transition-colors ${
-                        active ? 'text-[#ff5a62]' : 'text-white/35'
+                        active ? 'text-[#ff6b73]' : 'text-white/60'
                       }`}
                     >
                       {String(idx + 1).padStart(2, '0')}
@@ -294,7 +297,7 @@ export function FeaturedDeck({ items, onSelectItem }: FeaturedDeckProps) {
                   </div>
                   <p
                     className={`mt-1 truncate pl-[1.65rem] font-mono-tech text-[0.55rem] tracking-[0.12em] uppercase transition-colors ${
-                      active ? 'text-white/75' : 'text-white/40'
+                      active ? 'text-white/80' : 'text-white/60'
                     }`}
                   >
                     {item.tag}

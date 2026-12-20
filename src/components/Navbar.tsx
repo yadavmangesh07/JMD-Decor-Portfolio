@@ -148,7 +148,7 @@ export function Navbar({
                     <motion.span
                       layoutId="nav-active-pill"
                       transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      className="absolute inset-0 -z-0 rounded-full bg-[var(--accent)]"
+                      className="absolute inset-0 -z-0 rounded-full bg-[var(--accent-solid)]"
                     />
                   )}
                   <span className="relative z-10">{sec.label}</span>
@@ -170,7 +170,7 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenQuote}
-              className="font-mono-tech btn-chamfer hidden cursor-pointer items-center gap-1.5 bg-[var(--accent)] px-4 py-2.5 text-[0.7rem] font-medium tracking-[0.14em] text-white uppercase md:inline-flex"
+              className="font-mono-tech btn-chamfer hidden cursor-pointer items-center gap-1.5 bg-[var(--accent-solid)] px-4 py-2.5 text-[0.7rem] font-medium tracking-[0.14em] text-white uppercase md:inline-flex"
             >
               <span>Get quote</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -289,7 +289,7 @@ export function Navbar({
                   setMenuOpen(false);
                   onOpenQuote();
                 }}
-                className="font-mono-tech btn-chamfer inline-flex cursor-pointer items-center gap-2 bg-[var(--accent)] px-5 py-3 text-xs font-medium tracking-[0.14em] text-white uppercase"
+                className="font-mono-tech btn-chamfer inline-flex cursor-pointer items-center gap-2 bg-[var(--accent-solid)] px-5 py-3 text-xs font-medium tracking-[0.14em] text-white uppercase"
               >
                 Request a quote
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

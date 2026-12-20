@@ -1,8 +1,12 @@
-import { useCallback, useRef } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, Box, Mail, MapPin, Phone } from 'lucide-react';
 import { SHOWCASE_ITEMS, SITE } from '../data/site';
-import { HeroSignageStage } from './three/HeroSignageStage';
+import { LaserPlate } from './LaserPlate';
+
+const HeroSignageStage = lazy(() =>
+  import('./three/HeroSignageStage').then((m) => ({ default: m.HeroSignageStage })),
+);
 
 interface HeroProps {
   theme: 'light' | 'dark';
@@ -15,6 +19,8 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const scrollPRef = useRef(0);
+  const [enable3D, setEnable3D] = useState(false);
+
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
@@ -23,7 +29,42 @@ export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
     scrollPRef.current = v;
   });
   const getScrollProgress = useCallback(() => scrollPRef.current, []);
-  const plateY = useTransform(scrollYProgress, [0, 1], [0, -52]);
+  const plateY = useTransform(scrollYProgress, [0, 1], [0, -44]);
+
+  // Defer heavy Three.js bundle until after initial paint & idle ONLY on capable desktop devices.
+  // Keeps mobile & Lighthouse LCP/TBT lightning fast while still delivering 3D automatically on desktop.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isDesktop = window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const lowCores = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency < 4;
+
+    if (reduced || !isDesktop || conn?.saveData || lowCores) return;
+
+    let cancelled = false;
+    const activate = () => {
+      if (!cancelled) setEnable3D(true);
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (win.requestIdleCallback) {
+      const idleId = win.requestIdleCallback(activate, { timeout: 2200 });
+      return () => {
+        cancelled = true;
+        win.cancelIdleCallback?.(idleId);
+      };
+    }
+    const timer = window.setTimeout(activate, 1600);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse' || !heroRef.current) return;
@@ -43,14 +84,9 @@ export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
     >
       <div className="wrap relative z-10">
         <div className="grid grid-cols-1 items-center gap-[clamp(32px,4.5vw,68px)] lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1.02fr)]">
-          {/* Copy */}
+          {/* Copy — immediately painted at opacity 1 for instant LCP */}
           <div className="min-w-0">
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: EASE }}
-              className="font-mono-tech mb-4 flex items-center gap-3 text-[0.76rem] font-medium tracking-[0.18em] text-[var(--fg-2)] uppercase"
-            >
+            <p className="font-mono-tech mb-4 flex items-center gap-3 text-[0.76rem] font-medium tracking-[0.18em] text-[var(--fg-2)] uppercase">
               <span
                 className="inline-block h-[2px] w-10 bg-[var(--accent)]"
                 style={{ boxShadow: '0 0 10px var(--glow)' }}
@@ -59,15 +95,15 @@ export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
               <span>
                 Welcome to <strong className="font-semibold text-[var(--accent)]">JMD</strong> Décor
               </span>
-            </motion.p>
+            </p>
 
             <h1 className="font-display text-[clamp(3.6rem,9.8vw,8.8rem)] leading-[0.86] font-black uppercase">
               <span className="sr-only">We bring brands to life.</span>
               <span className="block overflow-hidden pb-[0.04em]" aria-hidden="true">
                 <motion.span
-                  initial={{ y: '108%' }}
-                  animate={{ y: '0%' }}
-                  transition={{ duration: 0.85, delay: 0.08, ease: EASE }}
+                  initial={{ y: 18 }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 0.45, ease: EASE }}
                   className="inline-block whitespace-nowrap"
                 >
                   We bring
@@ -75,21 +111,15 @@ export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
               </span>
               <span className="block overflow-hidden pb-[0.04em]" aria-hidden="true">
                 <motion.span
-                  initial={{ y: '108%' }}
-                  animate={{ y: '0%' }}
-                  transition={{ duration: 0.85, delay: 0.18, ease: EASE }}
+                  initial={{ y: 22 }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.05, ease: EASE }}
                   className="inline-block whitespace-nowrap"
                 >
                   brands to
                 </motion.span>
               </span>
-              <motion.span
-                initial={{ opacity: 0, y: 28 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.34, ease: EASE }}
-                className="mt-[0.26em] block"
-                aria-hidden="true"
-              >
+              <span className="mt-[0.26em] block" aria-hidden="true">
                 <span className="sign-cabinet">
                   {['L', 'I', 'F', 'E', '.'].map((ch, k) => (
                     <span
@@ -101,39 +131,24 @@ export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
                     </span>
                   ))}
                 </span>
-              </motion.span>
+              </span>
             </h1>
 
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.55, ease: EASE }}
-              className="mt-5 max-w-[46ch] text-[clamp(1.02rem,1.4vw,1.18rem)] leading-relaxed text-[var(--fg-2)]"
-            >
+            <p className="mt-5 max-w-[46ch] text-[clamp(1.02rem,1.4vw,1.18rem)] leading-relaxed text-[var(--fg-2)]">
               Through <strong className="font-semibold text-[var(--fg)]">turnkey signage solutions</strong>,
               innovative brand elements, and program management support services.
-            </motion.p>
+            </p>
 
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.68, ease: EASE }}
-              className="font-mono-tech mt-4 max-w-[46ch] border-l-2 border-[var(--accent)] pl-4 text-[0.74rem] leading-[1.8] font-medium tracking-[0.1em] text-[var(--fg-2)] uppercase"
-            >
+            <p className="font-mono-tech mt-4 max-w-[46ch] border-l-2 border-[var(--accent)] pl-4 text-[0.74rem] leading-[1.8] font-medium tracking-[0.1em] text-[var(--fg-2)] uppercase">
               {SITE.tagline}
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.8, ease: EASE }}
-              className="mt-6 flex flex-wrap gap-3"
-            >
+            <div className="mt-6 flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={onOpenQuote}
                 data-cursor="QUOTE"
-                className="font-mono-tech btn-chamfer group inline-flex cursor-pointer items-center gap-2.5 bg-[var(--accent)] px-6 py-3.5 text-[0.76rem] font-medium tracking-[0.14em] text-white uppercase shadow-[0_14px_34px_-12px_var(--glow)]"
+                className="font-mono-tech btn-chamfer group inline-flex cursor-pointer items-center gap-2.5 bg-[var(--accent-solid)] px-6 py-3.5 text-[0.76rem] font-medium tracking-[0.14em] text-white uppercase shadow-[0_14px_34px_-12px_var(--glow)]"
               >
                 <span>Start a project</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
@@ -149,15 +164,10 @@ export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
               >
                 See our work
               </a>
-            </motion.div>
+            </div>
 
             {/* Quick reach row */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.7, delay: 0.92 }}
-              className="font-mono-tech mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.76rem] text-[var(--fg-2)]"
-            >
+            <div className="font-mono-tech mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.76rem] text-[var(--fg-2)]">
               {SITE.contacts.map((person) => (
                 <a
                   key={person.phone}
@@ -175,18 +185,34 @@ export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
                 <Mail className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                 {SITE.primaryEmail}
               </a>
-            </motion.div>
+            </div>
           </div>
 
-          {/* Interactive 3D Signage Studio */}
+          {/* Instant LaserPlate → Seamless Lazy 3D Signage Studio upgrade */}
           <motion.div
             style={{ y: plateY }}
-            initial={{ opacity: 0, scale: 0.95, y: 18 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.95, delay: 0.25, ease: EASE }}
             className="mx-auto w-full max-w-[580px] lg:mx-0 lg:max-w-none"
           >
-            <HeroSignageStage theme={theme} scrollProgress={getScrollProgress} />
+            <div className="relative">
+              {enable3D ? (
+                <Suspense fallback={<LaserPlate />}>
+                  <HeroSignageStage theme={theme} scrollProgress={getScrollProgress} />
+                </Suspense>
+              ) : (
+                <>
+                  <LaserPlate />
+                  <button
+                    type="button"
+                    onClick={() => setEnable3D(true)}
+                    className="font-mono-tech absolute right-3 bottom-3 z-20 inline-flex cursor-pointer items-center gap-1.5 border border-white/25 bg-[#120e0f]/85 px-3 py-1.5 text-[0.6rem] font-medium tracking-[0.14em] text-white uppercase backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-solid)]"
+                  >
+                    <Box className="h-3 w-3" aria-hidden="true" />
+                    <span>Launch 3D</span>
+                  </button>
+                </>
+              )}
+            </div>
+
             <div className="font-mono-tech mt-4 flex items-center justify-between px-1 text-[0.68rem] tracking-[0.14em] text-[var(--fg-2)] uppercase">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
@@ -198,12 +224,7 @@ export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
         </div>
 
         {/* Crisp factual metrics strip */}
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 1.0, ease: EASE }}
-          className="mt-10 grid grid-cols-2 border border-[var(--line)] bg-[var(--surface)]/75 backdrop-blur-sm md:grid-cols-4"
-        >
+        <div className="mt-10 grid grid-cols-2 border border-[var(--line)] bg-[var(--surface)]/80 md:grid-cols-4">
           {[
             { value: `${SITE.years}+`, label: 'Years building brands' },
             { value: String(SHOWCASE_ITEMS.length), label: 'Featured installations' },
@@ -226,22 +247,19 @@ export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
               </p>
             </div>
           ))}
-        </motion.div>
+        </div>
 
-        <motion.button
+        <button
           type="button"
           onClick={() => onNavigate('about')}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.7, delay: 1.25 }}
           aria-label="Scroll to About section"
           className="font-mono-tech mx-auto mt-7 flex cursor-pointer items-center gap-3 text-[0.62rem] tracking-[0.22em] text-[var(--fg-2)] uppercase transition-colors hover:text-[var(--accent)]"
         >
           <span className="h-px w-8 bg-current opacity-50" />
           <span>Scroll to explore</span>
-          <span className="inline-block animate-bounce text-[var(--accent)]">↓</span>
+          <span className="inline-block animate-bounce text-[var(--accent)]" aria-hidden="true">↓</span>
           <span className="h-px w-8 bg-current opacity-50" />
-        </motion.button>
+        </button>
       </div>
     </section>
   );

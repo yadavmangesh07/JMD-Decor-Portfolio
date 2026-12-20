@@ -1,18 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { About } from './components/About';
-import { Clients } from './components/Clients';
-import { Contact } from './components/Contact';
 import { CustomCursor } from './components/CustomCursor';
 import { DraftingFrame } from './components/DraftingFrame';
-import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { Marquee } from './components/Marquee';
 import { Navbar } from './components/Navbar';
-import { Preloader } from './components/Preloader';
-import { ProcessJourney } from './components/ProcessJourney';
-import { Services } from './components/Services';
-import { Showcase } from './components/Showcase';
 import { Toast } from './components/Toast';
 import type { ShowcaseItem } from './data/site';
 import { useActiveSection } from './hooks/useActiveSection';
@@ -20,6 +12,16 @@ import { useLenis } from './hooks/useLenis';
 import { useTheme } from './hooks/useTheme';
 import { useToast } from './hooks/useToast';
 
+// Lazy-load below-the-fold sections & overlays so initial critical bundle is tiny
+const About = lazy(() => import('./components/About').then((m) => ({ default: m.About })));
+const Clients = lazy(() => import('./components/Clients').then((m) => ({ default: m.Clients })));
+const Services = lazy(() => import('./components/Services').then((m) => ({ default: m.Services })));
+const ProcessJourney = lazy(() =>
+  import('./components/ProcessJourney').then((m) => ({ default: m.ProcessJourney })),
+);
+const Showcase = lazy(() => import('./components/Showcase').then((m) => ({ default: m.Showcase })));
+const Contact = lazy(() => import('./components/Contact').then((m) => ({ default: m.Contact })));
+const Footer = lazy(() => import('./components/Footer').then((m) => ({ default: m.Footer })));
 const Lightbox = lazy(() => import('./components/Lightbox'));
 const QuoteDrawer = lazy(() => import('./components/QuoteDrawer'));
 
@@ -35,10 +37,9 @@ export default function App() {
   } | null>(null);
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [menuLocked, setMenuLocked] = useState(false);
-  const [ready, setReady] = useState(false);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
 
-  const anyOverlayOpen = lightboxState !== null || quoteOpen || menuLocked || !ready;
+  const anyOverlayOpen = lightboxState !== null || quoteOpen || menuLocked;
 
   useEffect(() => {
     if (anyOverlayOpen) {
@@ -71,13 +72,8 @@ export default function App() {
     window.setTimeout(() => lastFocusedRef.current?.focus(), 40);
   }, []);
 
-  const handlePreloaderDone = useCallback(() => {
-    setReady(true);
-  }, []);
-
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
-      <Preloader onComplete={handlePreloaderDone} />
       <CustomCursor />
 
       <a
@@ -86,7 +82,7 @@ export default function App() {
           e.preventDefault();
           scrollTo('about');
         }}
-        className="font-mono-tech fixed -top-16 left-3 z-[120] bg-[var(--accent)] px-4 py-2.5 text-xs font-medium text-white no-underline transition-[top] focus:top-3"
+        className="font-mono-tech fixed -top-16 left-3 z-[120] bg-[var(--accent-solid)] px-4 py-2.5 text-xs font-medium text-white no-underline transition-[top] focus:top-3"
       >
         Skip to content
       </a>
@@ -105,15 +101,19 @@ export default function App() {
       <main>
         <Hero theme={theme} onNavigate={scrollTo} onOpenQuote={handleOpenQuote} />
         <Marquee />
-        <About />
-        <Clients onSelectItem={handleSelectItem} />
-        <Services onOpenQuote={handleOpenQuote} />
-        <ProcessJourney onScrollTo={scrollTo} onOpenQuote={handleOpenQuote} />
-        <Showcase onSelectItem={handleSelectItem} onScrollTo={scrollTo} />
-        <Contact onCopy={showToast} onOpenQuote={handleOpenQuote} />
+        <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
+          <About />
+          <Clients onSelectItem={handleSelectItem} />
+          <Services onOpenQuote={handleOpenQuote} />
+          <ProcessJourney onScrollTo={scrollTo} onOpenQuote={handleOpenQuote} />
+          <Showcase onSelectItem={handleSelectItem} onScrollTo={scrollTo} />
+          <Contact onCopy={showToast} onOpenQuote={handleOpenQuote} />
+        </Suspense>
       </main>
 
-      <Footer onNavigateTop={() => scrollTo('top')} />
+      <Suspense fallback={null}>
+        <Footer onNavigateTop={() => scrollTo('top')} />
+      </Suspense>
 
       <AnimatePresence>
         {lightboxState && (

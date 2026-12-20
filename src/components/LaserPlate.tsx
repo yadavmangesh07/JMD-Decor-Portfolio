@@ -35,7 +35,7 @@ export function LaserPlate() {
     }
 
     cut.style.strokeDashoffset = String(totalLen);
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     let width = 1;
     let height = 1;
     let t0 = 0;
@@ -158,9 +158,10 @@ export function LaserPlate() {
       : null;
     io?.observe(wrap);
 
-    start();
+    const startTimer = window.setTimeout(start, 350);
 
     return () => {
+      window.clearTimeout(startTimer);
       visible = false;
       cancelAnimationFrame(rafId);
       io?.disconnect();

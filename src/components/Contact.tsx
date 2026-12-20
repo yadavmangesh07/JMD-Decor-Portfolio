@@ -261,7 +261,7 @@ export function Contact({ onCopy, onOpenQuote }: ContactProps) {
                 type="button"
                 onClick={onOpenQuote}
                 data-cursor="QUOTE"
-                className="font-mono-tech btn-chamfer group inline-flex cursor-pointer items-center gap-2 bg-[var(--accent)] px-6 py-3.5 text-[0.74rem] font-medium tracking-[0.14em] text-white uppercase shadow-[0_14px_34px_-12px_var(--glow)]"
+                className="font-mono-tech btn-chamfer group inline-flex cursor-pointer items-center gap-2 bg-[var(--accent-solid)] px-6 py-3.5 text-[0.74rem] font-medium tracking-[0.14em] text-white uppercase shadow-[0_14px_34px_-12px_var(--glow)]"
               >
                 <span>Open quote builder</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -343,7 +343,7 @@ export function Contact({ onCopy, onOpenQuote }: ContactProps) {
                             onClick={() => setSelectedType(type)}
                             className={`font-mono-tech cursor-pointer border px-2.5 py-1.5 text-[0.62rem] font-medium tracking-[0.1em] uppercase transition-colors ${
                               active
-                                ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                                ? 'border-[var(--accent)] bg-[var(--accent-solid)] text-white'
                                 : 'border-[var(--line-strong)] bg-transparent text-[var(--fg-2)] hover:border-[var(--fg)] hover:text-[var(--fg)]'
                             }`}
                           >
@@ -410,7 +410,7 @@ export function Contact({ onCopy, onOpenQuote }: ContactProps) {
                   <div className="mt-1 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <button
                       type="submit"
-                      className="font-mono-tech btn-chamfer inline-flex cursor-pointer items-center justify-center gap-2 bg-[var(--accent)] px-4 py-3 text-[0.7rem] font-semibold tracking-[0.14em] text-white uppercase"
+                      className="font-mono-tech btn-chamfer inline-flex cursor-pointer items-center justify-center gap-2 bg-[var(--accent-solid)] px-4 py-3 text-[0.7rem] font-semibold tracking-[0.14em] text-white uppercase"
                     >
                       <MessageCircle className="h-4 w-4" aria-hidden="true" />
                       <span>Send via WhatsApp</span>

@@ -277,7 +277,7 @@ export function Showcase({ onSelectItem, onScrollTo }: ShowcaseProps) {
                     <motion.span
                       layoutId="showcase-filter-pill"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-[var(--accent)]"
+                      className="absolute inset-0 rounded-full bg-[var(--accent-solid)]"
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-2">

@@ -6,12 +6,10 @@ export function useActiveSection() {
   const [active, setActive] = useState<string>('top');
 
   useEffect(() => {
-    const elements = OBSERVED_IDS.map((id) => document.getElementById(id)).filter(
-      (el): el is HTMLElement => el !== null,
-    );
-    if (!elements.length || !('IntersectionObserver' in window)) return;
+    if (!('IntersectionObserver' in window)) return;
 
     const ratios = new Map<string, number>();
+    const observed = new Set<HTMLElement>();
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -39,8 +37,27 @@ export function useActiveSection() {
       },
     );
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    const scan = () => {
+      for (const id of OBSERVED_IDS) {
+        const el = document.getElementById(id);
+        if (el && !observed.has(el)) {
+          observed.add(el);
+          observer.observe(el);
+        }
+      }
+    };
+
+    scan();
+    const main = document.querySelector('main');
+    const mo = main && 'MutationObserver' in window ? new MutationObserver(scan) : null;
+    if (mo && main) {
+      mo.observe(main, { childList: true, subtree: true });
+    }
+
+    return () => {
+      mo?.disconnect();
+      observer.disconnect();
+    };
   }, []);
 
   return active;
