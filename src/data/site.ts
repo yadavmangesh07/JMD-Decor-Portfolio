@@ -454,6 +454,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
 
 export const NAV_SECTIONS = [
   { id: 'about', label: 'About' },
+  { id: 'clients', label: 'Clients' },
   { id: 'services', label: 'Services' },
   { id: 'process', label: 'Process' },
   { id: 'showcase', label: 'Showcase' },
@@ -463,6 +464,7 @@ export const NAV_SECTIONS = [
 export const SECTION_LABELS: Record<string, string> = {
   top: 'Welcome',
   about: 'About us',
+  clients: 'Clients',
   services: 'Services',
   process: 'Process',
   showcase: 'Showcase',

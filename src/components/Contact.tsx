@@ -51,38 +51,40 @@ function CopyButton({ value, onCopy }: { value: string; onCopy: (text: string) =
 export function Contact({ onCopy, onOpenQuote }: ContactProps) {
   return (
     <section id="contact" className="bg-[var(--bg-2)] pb-[clamp(76px,10vw,148px)]">
-      {/* Bold full-bleed kinetic closing banner */}
-      <div
-        onClick={onOpenQuote}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onOpenQuote();
-          }
-        }}
-        data-cursor="QUOTE"
-        aria-label="Open project quote drawer"
-        className="mq-group cursor-pointer overflow-hidden border-y border-white/15 bg-[var(--accent)] py-5 text-white transition-colors hover:bg-[var(--accent-deep)] md:py-7"
-      >
-        <div className="flex w-max mq-track-left will-change-transform" style={{ '--mq-dur': '22s' } as React.CSSProperties}>
-          {[0, 1].map((dup) => (
-            <div key={dup} aria-hidden={dup === 1} className="flex shrink-0 items-center">
-              {[0, 1, 2, 3].map((k) => (
-                <div key={`${dup}-${k}`} className="flex items-center">
-                  <span className="font-display px-6 text-[clamp(2.4rem,6vw,5.2rem)] leading-none font-black uppercase whitespace-nowrap md:px-10">
-                    Ready to light up your brand?
-                  </span>
-                  <span className="h-3 w-3 shrink-0 rotate-45 bg-white" />
-                  <span className="font-mono-tech px-6 text-[0.78rem] font-semibold tracking-[0.22em] text-white/90 uppercase whitespace-nowrap">
-                    Get a quote
-                  </span>
-                  <span className="h-3 w-3 shrink-0 rotate-45 bg-white/70" />
-                </div>
-              ))}
-            </div>
-          ))}
+      {/* Bold black-framed industrial stencil closing banner */}
+      <div className="border-y-[4px] border-[#110d0e] bg-[#110d0e] py-[5px]">
+        <div
+          onClick={onOpenQuote}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onOpenQuote();
+            }
+          }}
+          data-cursor="QUOTE"
+          aria-label="Open project quote drawer"
+          className="mq-group cursor-pointer overflow-hidden border-y-2 border-[#110d0e] bg-[#c81822] py-5 text-white transition-colors hover:bg-[#b5141e] md:py-7"
+        >
+          <div className="flex w-max mq-track-left will-change-transform" style={{ '--mq-dur': '26s' } as React.CSSProperties}>
+            {[0, 1].map((dup) => (
+              <div key={dup} aria-hidden={dup === 1} className="flex shrink-0 items-center">
+                {[0, 1, 2, 3].map((k) => (
+                  <div key={`${dup}-${k}`} className="flex items-center">
+                    <span className="font-display banner-stencil-text px-6 text-[clamp(2.4rem,5.8vw,5rem)] leading-none font-black uppercase whitespace-nowrap md:px-10">
+                      Ready to light up your brand?
+                    </span>
+                    <span className="h-3.5 w-3.5 shrink-0 rotate-45 border-2 border-[#110d0e] bg-white" />
+                    <span className="font-mono-tech mx-6 border-2 border-[#110d0e] bg-[#110d0e] px-3.5 py-1.5 text-[0.72rem] font-semibold tracking-[0.2em] text-white uppercase whitespace-nowrap">
+                      Get a quote
+                    </span>
+                    <span className="h-3.5 w-3.5 shrink-0 rotate-45 border-2 border-[#110d0e] bg-white" />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 

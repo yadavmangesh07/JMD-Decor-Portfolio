@@ -46,16 +46,23 @@ export function CustomCursor() {
       hoveringInteractive = Boolean(interactive);
     };
 
+    const kick = () => {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       tx = e.clientX;
       ty = e.clientY;
       if (!visible) {
         visible = true;
+        rx = tx;
+        ry = ty;
         dot.style.opacity = '1';
         ring.style.opacity = '1';
       }
       updateHoverState(e.target);
+      kick();
     };
 
     const onLeave = () => {
@@ -65,15 +72,19 @@ export function CustomCursor() {
     };
 
     const onDown = () => {
-      ring.style.setProperty('--cs', '0.82');
+      ring.style.setProperty('--cs', '0.84');
+      kick();
     };
     const onUp = () => {
       ring.style.setProperty('--cs', '1');
+      kick();
     };
 
     const tick = () => {
-      rx += (tx - rx) * 0.16;
-      ry += (ty - ry) * 0.16;
+      const dx = tx - rx;
+      const dy = ty - ry;
+      rx += dx * 0.24;
+      ry += dy * 0.24;
 
       dot.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%)`;
       ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) scale(var(--cs, 1))`;
@@ -91,17 +102,23 @@ export function CustomCursor() {
         if (label.textContent !== '') label.textContent = '';
       }
 
-      rafId = requestAnimationFrame(tick);
+      if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rx = tx;
+        ry = ty;
+        ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) scale(var(--cs, 1))`;
+        rafId = 0;
+      }
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('mouseleave', onLeave);
     window.addEventListener('pointerdown', onDown, { passive: true });
     window.addEventListener('pointerup', onUp, { passive: true });
-    rafId = requestAnimationFrame(tick);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('pointermove', onMove);
       document.removeEventListener('mouseleave', onLeave);
       window.removeEventListener('pointerdown', onDown);

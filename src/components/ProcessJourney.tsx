@@ -5,11 +5,12 @@ import {
   useMotionValueEvent,
   useScroll,
   useSpring,
+  useTransform,
+  type MotionValue,
 } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { PROCESS_STAGES, type ProcessStage } from '../data/process';
-import { STAGE_SCHEMATICS } from './ProcessSchematics';
-import { ProcessScene3D } from './three/ProcessScene3D';
+import { PROCESS_STORY_SCENES } from './ProcessStageScenes';
 
 interface ProcessJourneyProps {
   onScrollTo: (target: string | number, extraOffset?: number) => void;
@@ -19,277 +20,319 @@ interface ProcessJourneyProps {
 const STAGE_COUNT = PROCESS_STAGES.length;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/** Inline self-scrolling schematic card for mobile / tablet viewports (< lg) */
-function MobileStagePreview({
-  stage,
-  idx,
-}: {
-  stage: ProcessStage;
-  idx: number;
-}) {
+/** Inline scroll-linked visual preview for mobile / tablet viewports (< lg) */
+function MobileStagePreview({ stage, idx }: { stage: ProcessStage; idx: number }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ['start 90%', 'center 38%'],
+    offset: ['start 90%', 'center 42%'],
   });
-  const smooth = useSpring(scrollYProgress, { stiffness: 110, damping: 24, mass: 0.6 });
-  const Schematic = STAGE_SCHEMATICS[idx];
+  const smooth = useSpring(scrollYProgress, { stiffness: 180, damping: 28, mass: 0.45 });
+  const Scene = PROCESS_STORY_SCENES[idx];
   const totalLabel = String(STAGE_COUNT).padStart(2, '0');
 
   return (
     <div
       ref={ref}
-      className="mt-4 overflow-hidden border border-[var(--plate-line)] bg-[var(--plate)] lg:hidden"
+      className="mt-4 overflow-hidden border border-[var(--plate-line)] bg-[#141011] lg:hidden"
     >
-      <div className="flex items-center justify-between border-b border-[var(--plate-line)] px-3.5 py-2 font-mono-tech text-[0.62rem] tracking-[0.16em] text-[var(--plate-muted)] uppercase">
+      <div className="flex items-center justify-between border-b border-white/10 px-3.5 py-2 font-mono-tech text-[0.6rem] tracking-[0.16em] text-white/60 uppercase">
         <span>
-          <strong className="font-semibold text-[var(--accent)]">{stage.num}</strong> · {stage.badge}
+          <strong className="font-semibold text-[#ff5a62]">{stage.num}</strong> · {stage.badge}
         </span>
         <span>
           {stage.num} / {totalLabel}
         </span>
       </div>
-      <div className="aspect-[600/390] w-full">
-        <Schematic progress={smooth} showGrid />
+      <div className="min-h-[260px] w-full">
+        <Scene progress={smooth} />
       </div>
     </div>
   );
 }
 
+/** Active desktop scene driven cleanly by its normalized slice of overall scroll */
+function ActiveDesktopScene({
+  activeIdx,
+  smoothProgress,
+}: {
+  activeIdx: number;
+  smoothProgress: MotionValue<number>;
+}) {
+  const span = 1 / STAGE_COUNT;
+  const start = activeIdx * span;
+  const end = Math.min(1, start + span * 0.92);
+  const localProgress = useTransform(smoothProgress, [start, end], [0, 1]);
+  const Scene = PROCESS_STORY_SCENES[activeIdx];
+
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={activeIdx}
+        initial={{ opacity: 0, y: 12, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: -10, scale: 0.985 }}
+        transition={{ duration: 0.28, ease: EASE }}
+        className="h-full w-full"
+      >
+        <Scene progress={localProgress} />
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
 export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps) {
-  const cinemaRef = useRef<HTMLDivElement | null>(null);
+  const timelineRef = useRef<HTMLDivElement | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const pctRef = useRef<HTMLSpanElement | null>(null);
 
   const { scrollYProgress } = useScroll({
-    target: cinemaRef,
-    offset: ['start start', 'end end'],
+    target: timelineRef,
+    offset: ['start 42%', 'end 62%'],
   });
 
-  // Silky cinema spring that plays the unbroken 3D world forward & backward smoothly
+  // Crisp, snappy spring so scroll feels instantaneous and silky smooth (zero gummy lag)
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 92,
-    damping: 26,
-    mass: 0.62,
-    restDelta: 0.0004,
+    stiffness: 220,
+    damping: 32,
+    mass: 0.32,
+    restDelta: 0.001,
   });
 
   useMotionValueEvent(smoothProgress, 'change', (p) => {
     const clamped = Math.min(0.9999, Math.max(0, p));
     const idx = Math.min(STAGE_COUNT - 1, Math.max(0, Math.floor(clamped * STAGE_COUNT)));
     setActiveIdx((prev) => (prev === idx ? prev : idx));
+
     if (pctRef.current) {
-      const txt = `${Math.round(clamped * 100)}%`;
+      const local = (clamped - idx / STAGE_COUNT) * STAGE_COUNT;
+      const pct = Math.min(100, Math.max(0, Math.round(local * 100)));
+      const txt = `${pct}%`;
       if (pctRef.current.textContent !== txt) pctRef.current.textContent = txt;
     }
   });
 
   const jumpToStage = (idx: number) => {
     setActiveIdx(idx);
-    const el = cinemaRef.current;
-    if (el && window.innerWidth >= 1024) {
-      const rect = el.getBoundingClientRect();
-      const startY = rect.top + window.scrollY;
-      const totalScrollable = Math.max(1, el.offsetHeight - window.innerHeight);
-      const targetP = (idx + 0.5) / STAGE_COUNT;
-      onScrollTo(startY + totalScrollable * targetP);
-    } else {
-      onScrollTo(`process-step-${PROCESS_STAGES[idx].id}`, 24);
-    }
+    onScrollTo(`process-step-${PROCESS_STAGES[idx].id}`, 28);
   };
 
   const activeStage = PROCESS_STAGES[activeIdx] ?? PROCESS_STAGES[0];
   const totalLabel = String(STAGE_COUNT).padStart(2, '0');
 
   return (
-    <section id="process" className="relative bg-[#0c090a] text-[#f5eeee]">
-      {/* DESKTOP: Full-Bleed Sticky Continuous 3D Cinema Scroll Track */}
-      <div ref={cinemaRef} className="relative hidden lg:block" style={{ height: '580vh' }}>
-        <div className="sticky top-0 h-screen w-full overflow-hidden">
-          {/* Full-bleed WebGL 3D Stage */}
-          <ProcessScene3D progress={smoothProgress} />
+    <section id="process" className="bg-[var(--bg-2)] py-[clamp(72px,9vw,136px)]">
+      <div className="wrap">
+        <p className="font-mono-tech mb-7 flex items-center gap-3 text-[0.76rem] font-medium tracking-[0.2em] text-[var(--accent)] uppercase">
+          <span>/ Process</span>
+          <span className="h-px flex-1 bg-[var(--line)]" />
+        </p>
 
-          {/* Subtle top & bottom gradient scrims for crisp UI contrast without hiding center 3D action */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-[#0c090a]/90 via-[#0c090a]/35 to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#0c090a]/92 via-[#0c090a]/45 to-transparent"
-          />
-
-          {/* Top Floating HUD: Section Label + Clickable Chapter Timeline */}
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 z-20"
-            style={{ paddingTop: 'calc(var(--nav-h, 78px) + 14px)' }}
+        <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)]">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.55, ease: EASE }}
           >
-            <div className="wrap flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <span className="font-mono-tech text-[0.7rem] font-medium tracking-[0.2em] text-[#ff4c57] uppercase">
-                  / Process
-                </span>
-                <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
-                <span className="font-mono-tech text-[0.7rem] tracking-[0.16em] text-white/80 uppercase tabular-nums">
-                  {activeStage.num} / {totalLabel} · {activeStage.badge}
-                </span>
-              </div>
+            <h2 className="font-display text-[clamp(2.6rem,6vw,5.2rem)] leading-[0.92] font-extrabold uppercase text-balance">
+              Order to support
+            </h2>
+          </motion.div>
+          <p className="max-w-[46ch] text-[0.98rem] text-[var(--fg-2)] lg:justify-self-end lg:text-right">
+            Scroll through every stage — watch an interactive live demonstration of how your sign
+            moves from brief to survey, exploded build, CNC, QA, delivery, install, and care.
+          </p>
+        </div>
 
-              <div
-                className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/12 bg-black/45 p-1 backdrop-blur-xl"
-                role="tablist"
-                aria-label="Jump to stage in 3D process film"
-              >
-                {PROCESS_STAGES.map((st, idx) => {
-                  const active = idx === activeIdx;
-                  return (
+        {/* Ultra-Smooth Split-Screen Story Timeline + Interactive Stage Console */}
+        <div
+          ref={timelineRef}
+          className="mt-12 grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-12"
+        >
+          {/* Left: Vertical Step Cards */}
+          <div className="relative pl-9 sm:pl-11">
+            <span
+              aria-hidden="true"
+              className="absolute top-3 bottom-3 left-[13px] w-[2px] bg-[var(--line-strong)] sm:left-[15px]"
+            />
+            <motion.span
+              aria-hidden="true"
+              style={{ scaleY: smoothProgress }}
+              className="absolute top-3 bottom-3 left-[13px] w-[2px] origin-top bg-[var(--accent)] will-change-transform sm:left-[15px]"
+            />
+
+            <ol className="m-0 flex list-none flex-col gap-5 p-0 lg:gap-12 lg:py-4">
+              {PROCESS_STAGES.map((stage, idx) => {
+                const isActive = idx === activeIdx;
+                const isDone = idx < activeIdx;
+
+                return (
+                  <li
+                    key={stage.id}
+                    id={`process-step-${stage.id}`}
+                    className="relative flex scroll-mt-32 flex-col justify-center lg:min-h-[44vh]"
+                  >
                     <button
-                      key={st.id}
                       type="button"
-                      role="tab"
-                      aria-selected={active}
                       onClick={() => jumpToStage(idx)}
-                      className={`font-mono-tech relative cursor-pointer rounded-full px-3 py-1.5 text-[0.6rem] font-medium tracking-[0.12em] uppercase whitespace-nowrap transition-colors ${
-                        active ? 'text-white' : 'text-white/55 hover:text-white'
+                      aria-label={`Jump to stage ${stage.num}: ${stage.title}`}
+                      className={`absolute top-6 -left-9 grid h-7 w-7 cursor-pointer place-items-center rounded-full border-2 transition-all duration-300 sm:-left-11 sm:h-8 sm:w-8 lg:top-1/2 lg:-translate-y-1/2 ${
+                        isActive
+                          ? 'scale-110 border-[var(--accent)] bg-[var(--accent)] text-white shadow-[0_0_0_5px_rgba(217,20,30,0.18)]'
+                          : isDone
+                            ? 'border-[var(--accent)] bg-[var(--bg-2)] text-[var(--accent)]'
+                            : 'border-[var(--line-strong)] bg-[var(--surface)] text-[var(--fg-3)] hover:border-[var(--accent)]'
                       }`}
                     >
-                      {active && (
-                        <motion.span
-                          layoutId="process-cinema-pill"
-                          transition={{ type: 'spring', stiffness: 400, damping: 34 }}
-                          className="absolute inset-0 rounded-full bg-[var(--accent)]"
-                        />
+                      {isDone ? (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <span className="font-mono-tech text-[0.62rem] font-semibold">
+                          {stage.num}
+                        </span>
                       )}
-                      <span className="relative z-10">{st.shortTitle}</span>
                     </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
 
-          {/* Bottom Floating Editorial Overlay */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 pb-8">
-            <div className="wrap flex items-end justify-between gap-8">
-              {/* Bottom-left active stage info card */}
-              <div className="pointer-events-auto max-w-[460px]">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeStage.id}
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -14 }}
-                    transition={{ duration: 0.36, ease: EASE }}
-                    className="border border-white/12 bg-[#0c090a]/62 p-6 backdrop-blur-xl"
-                  >
-                    <p className="font-mono-tech text-[0.65rem] font-medium tracking-[0.2em] text-[#ff5a62] uppercase">
-                      Stage {activeStage.num} · {activeStage.badge}
-                    </p>
-                    <h2 className="font-display mt-2 text-[clamp(2.2rem,3.6vw,3.4rem)] leading-[0.92] font-black uppercase">
-                      {activeStage.title}
-                    </h2>
-                    <p className="mt-2.5 text-[0.94rem] leading-relaxed text-white/75">
-                      {activeStage.description}
-                    </p>
-                    <ul className="mt-4 flex flex-wrap gap-1.5">
-                      {activeStage.outputs.map((out) => (
-                        <li
-                          key={out}
-                          className="font-mono-tech border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[0.6rem] tracking-[0.12em] text-white/85 uppercase"
-                        >
-                          {out}
-                        </li>
-                      ))}
-                    </ul>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              {/* Bottom-right live scroll progress & CTA */}
-              <div className="pointer-events-auto flex flex-col items-end gap-3 text-right">
-                <button
-                  type="button"
-                  onClick={onOpenQuote}
-                  data-cursor="QUOTE"
-                  className="font-mono-tech btn-chamfer inline-flex cursor-pointer items-center gap-2 bg-[var(--accent)] px-5 py-3 text-[0.7rem] font-medium tracking-[0.14em] text-white uppercase shadow-[0_14px_34px_-12px_var(--glow)]"
-                >
-                  <span>Start a project</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-
-                <div className="w-64">
-                  <div className="mb-1.5 flex items-center justify-between font-mono-tech text-[0.6rem] tracking-[0.18em] text-white/55 uppercase">
-                    <span>Scroll to play · Drag to orbit</span>
-                    <span ref={pctRef} className="text-[#ff5a62] tabular-nums">
-                      0%
-                    </span>
-                  </div>
-                  <div className="h-[2px] w-full overflow-hidden bg-white/15">
-                    <motion.div
-                      style={{
-                        scaleX: smoothProgress,
-                        boxShadow: '0 0 12px var(--glow)',
-                      }}
-                      className="h-full w-full origin-left bg-[var(--accent)] will-change-transform"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* MOBILE / TABLET (< lg): Crisp Scroll Timeline + Inline Vector Schematics */}
-      <div className="py-[clamp(68px,10vw,112px)] lg:hidden">
-        <div className="wrap">
-          <p className="font-mono-tech mb-5 flex items-center gap-3 text-[0.74rem] font-medium tracking-[0.2em] text-[#ff4c57] uppercase">
-            <span>/ Process</span>
-            <span className="h-px flex-1 bg-white/15" />
-          </p>
-          <h2 className="font-display text-[clamp(2.6rem,8vw,4rem)] leading-[0.92] font-extrabold uppercase">
-            Order to support
-          </h2>
-          <p className="mt-3 max-w-[44ch] text-[0.96rem] text-white/70">
-            Every step from initial brief through CAD survey, fabrication, QA, delivery, rigging,
-            and ongoing care.
-          </p>
-
-          <ol className="m-0 mt-10 flex list-none flex-col gap-6 p-0">
-            {PROCESS_STAGES.map((stage, idx) => (
-              <li
-                key={stage.id}
-                id={`process-step-${stage.id}`}
-                className="scroll-mt-28 border border-white/12 bg-white/[0.03] p-5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono-tech text-[0.66rem] font-medium tracking-[0.18em] text-[#ff5a62] uppercase">
-                    Stage {stage.num} / {totalLabel}
-                  </span>
-                  <span className="font-mono-tech border border-white/15 px-2 py-0.5 text-[0.6rem] tracking-[0.14em] text-white/65 uppercase">
-                    {stage.badge}
-                  </span>
-                </div>
-                <h3 className="font-display mt-2.5 text-[2.1rem] leading-[0.94] font-extrabold uppercase">
-                  {stage.title}
-                </h3>
-                <p className="mt-2.5 text-[0.94rem] leading-relaxed text-white/72">
-                  {stage.description}
-                </p>
-                <ul className="mt-3.5 flex flex-wrap gap-1.5">
-                  {stage.outputs.map((out) => (
-                    <li
-                      key={out}
-                      className="font-mono-tech border border-white/15 px-2 py-1 text-[0.6rem] tracking-[0.1em] text-white/80 uppercase"
+                    <div
+                      onClick={() => jumpToStage(idx)}
+                      className={`cursor-pointer border p-5 transition-all duration-300 sm:p-6 ${
+                        isActive
+                          ? 'border-[var(--accent)] bg-[var(--surface)] opacity-100 shadow-lg lg:translate-x-1'
+                          : isDone
+                            ? 'border-[var(--line-strong)] bg-[var(--surface)]/85 opacity-85 hover:opacity-100'
+                            : 'border-[var(--line)] bg-[var(--surface)]/65 opacity-65 hover:opacity-100'
+                      }`}
                     >
-                      {out}
-                    </li>
-                  ))}
-                </ul>
-                <MobileStagePreview stage={stage} idx={idx} />
-              </li>
-            ))}
-          </ol>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className={`font-mono-tech text-[0.66rem] font-medium tracking-[0.18em] uppercase ${
+                            isActive ? 'text-[var(--accent)]' : 'text-[var(--fg-3)]'
+                          }`}
+                        >
+                          Stage {stage.num} / {totalLabel}
+                        </span>
+                        <span className="font-mono-tech border border-[var(--line)] bg-[var(--bg-2)] px-2 py-0.5 text-[0.6rem] tracking-[0.14em] text-[var(--fg-2)] uppercase">
+                          {stage.badge}
+                        </span>
+                      </div>
+
+                      <h3 className="font-display mt-2.5 text-[clamp(1.9rem,3.2vw,2.6rem)] leading-[0.94] font-extrabold uppercase">
+                        {stage.title}
+                      </h3>
+
+                      <p className="mt-2.5 text-[0.94rem] leading-relaxed text-[var(--fg-2)]">
+                        {stage.description}
+                      </p>
+
+                      <ul className="mt-3.5 flex flex-wrap gap-1.5">
+                        {stage.outputs.map((out) => (
+                          <li
+                            key={out}
+                            className={`font-mono-tech border px-2 py-1 text-[0.6rem] tracking-[0.1em] uppercase ${
+                              isActive
+                                ? 'border-[var(--accent)]/40 bg-[var(--accent)]/[0.06] text-[var(--fg)]'
+                                : 'border-[var(--line)] bg-transparent text-[var(--fg-2)]'
+                            }`}
+                          >
+                            {out}
+                          </li>
+                        ))}
+                      </ul>
+
+                      <MobileStagePreview stage={stage} idx={idx} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+
+          {/* Right: Sticky High-FPS Story Stage Console */}
+          <aside
+            aria-label="Live interactive stage demonstration"
+            className="hidden lg:sticky lg:top-28 lg:block"
+          >
+            <div
+              className="brk overflow-hidden border border-[var(--plate-line)] bg-[#141011] text-[#f5eeee] shadow-2xl"
+              style={{ '--bl': '22px' } as React.CSSProperties}
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between gap-4 border-b border-white/10 bg-black/35 px-5 py-3">
+                <div className="flex items-center gap-2.5 font-mono-tech text-[0.68rem] tracking-[0.16em] uppercase">
+                  <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
+                  <span className="font-semibold text-[#ff5a62]">
+                    {activeStage.num} / {totalLabel}
+                  </span>
+                  <span className="text-white/30">·</span>
+                  <span className="text-white">{activeStage.title}</span>
+                </div>
+                <span ref={pctRef} className="font-mono-tech text-[0.64rem] text-[#ff5a62] tabular-nums">
+                  0%
+                </span>
+              </div>
+
+              {/* Crystal-clear Animated Story Stage */}
+              <div
+                className="relative aspect-[600/395] w-full overflow-hidden"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
+                  backgroundSize: '28px 28px',
+                }}
+              >
+                <ActiveDesktopScene activeIdx={activeIdx} smoothProgress={smoothProgress} />
+              </div>
+
+              {/* Bottom Stage Stepper Controls */}
+              <div className="border-t border-white/10 bg-black/35 px-4 py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-nowrap gap-0.5 overflow-x-auto" role="tablist">
+                    {PROCESS_STAGES.map((stage, idx) => {
+                      const active = idx === activeIdx;
+                      return (
+                        <button
+                          key={stage.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => jumpToStage(idx)}
+                          className={`font-mono-tech relative shrink-0 cursor-pointer px-2.5 py-1.5 text-[0.6rem] tracking-[0.1em] uppercase transition-colors ${
+                            active ? 'text-white' : 'text-white/50 hover:text-white'
+                          }`}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="process-stage-pill"
+                              transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                              className="absolute inset-0 bg-[var(--accent)]"
+                            />
+                          )}
+                          <span className="relative z-10">{stage.shortTitle}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={onOpenQuote}
+                    className="font-mono-tech inline-flex shrink-0 cursor-pointer items-center gap-1 text-[0.62rem] font-medium tracking-[0.12em] text-[#ff5a62] uppercase hover:text-white"
+                  >
+                    <span>Quote</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="mt-3 h-[2px] w-full overflow-hidden bg-white/10">
+                  <motion.div
+                    style={{ scaleX: smoothProgress }}
+                    className="h-full w-full origin-left bg-[var(--accent)] will-change-transform"
+                  />
+                </div>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>

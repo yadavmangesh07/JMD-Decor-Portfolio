@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { About } from './components/About';
+import { Clients } from './components/Clients';
 import { Contact } from './components/Contact';
 import { CustomCursor } from './components/CustomCursor';
 import { DraftingFrame } from './components/DraftingFrame';
@@ -78,7 +79,6 @@ export default function App() {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
       <Preloader onComplete={handlePreloaderDone} />
       <CustomCursor />
-      <div className="grain-overlay" aria-hidden="true" />
 
       <a
         href="#about"
@@ -106,6 +106,7 @@ export default function App() {
         <Hero theme={theme} onNavigate={scrollTo} onOpenQuote={handleOpenQuote} />
         <Marquee />
         <About />
+        <Clients onSelectItem={handleSelectItem} />
         <Services onOpenQuote={handleOpenQuote} />
         <ProcessJourney onScrollTo={scrollTo} onOpenQuote={handleOpenQuote} />
         <Showcase onSelectItem={handleSelectItem} onScrollTo={scrollTo} />

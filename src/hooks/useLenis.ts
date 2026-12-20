@@ -11,9 +11,9 @@ export function useLenis() {
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.135,
       wheelMultiplier: 1,
-      touchMultiplier: 1.4,
+      touchMultiplier: 1.25,
       smoothWheel: true,
       syncTouch: false,
     });

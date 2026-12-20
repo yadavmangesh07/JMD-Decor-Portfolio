@@ -14,7 +14,7 @@ interface HeroSignageStageProps {
   scrollProgress?: () => number;
 }
 
-const MAX_SPARKS = 140;
+const MAX_SPARKS = 80;
 
 export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -64,12 +64,11 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
       return;
     }
 
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     renderer.setPixelRatio(dpr);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = false;
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';

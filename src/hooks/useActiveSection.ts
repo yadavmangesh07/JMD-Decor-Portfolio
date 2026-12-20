@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const OBSERVED_IDS = ['top', 'about', 'services', 'process', 'showcase', 'contact'];
+const OBSERVED_IDS = ['top', 'about', 'clients', 'services', 'process', 'showcase', 'contact'];
 
 export function useActiveSection() {
   const [active, setActive] = useState<string>('top');

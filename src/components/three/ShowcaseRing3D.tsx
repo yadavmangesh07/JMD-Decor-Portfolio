@@ -56,7 +56,7 @@ export function ShowcaseRing3D({ items, onSelectItem }: ShowcaseRing3DProps) {
       return;
     }
 
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.domElement.style.display = 'block';
@@ -171,6 +171,7 @@ export function ShowcaseRing3D({ items, onSelectItem }: ShowcaseRing3DProps) {
     let lastX = 0;
     let hoveredIdx = -1;
     let autoSpin = true;
+    let inView = true;
 
     const onDown = (e: PointerEvent) => {
       isDragging = true;
@@ -182,6 +183,7 @@ export function ShowcaseRing3D({ items, onSelectItem }: ShowcaseRing3DProps) {
     };
 
     const onMove = (e: PointerEvent) => {
+      if (!inView && !isDragging) return;
       const rect = wrap.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -250,7 +252,6 @@ export function ShowcaseRing3D({ items, onSelectItem }: ShowcaseRing3DProps) {
     const ro = new ResizeObserver(resize);
     ro.observe(host);
 
-    let inView = true;
     const io = new IntersectionObserver((entries) => {
       inView = entries[0]?.isIntersecting ?? true;
     });

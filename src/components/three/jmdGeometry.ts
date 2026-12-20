@@ -349,8 +349,8 @@ export interface JmdSignAssembly {
     plate: THREE.MeshStandardMaterial;
     trim: THREE.MeshStandardMaterial;
     subframe: THREE.MeshStandardMaterial;
-    faceRed: THREE.MeshPhysicalMaterial;
-    faceDarkRed: THREE.MeshPhysicalMaterial;
+    faceRed: THREE.MeshStandardMaterial;
+    faceDarkRed: THREE.MeshStandardMaterial;
     sideReturn: THREE.MeshStandardMaterial;
     ledDot: THREE.MeshBasicMaterial;
     halo: THREE.MeshBasicMaterial;
@@ -402,23 +402,19 @@ export function createJmdSignAssembly(isDark = true): JmdSignAssembly {
       metalness: 0.85,
       roughness: 0.38,
     }),
-    faceRed: new THREE.MeshPhysicalMaterial({
+    faceRed: new THREE.MeshStandardMaterial({
       color: 0xec1c24,
       emissive: 0xff2230,
       emissiveIntensity: 0.85,
       roughness: 0.14,
-      metalness: 0.05,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.08,
+      metalness: 0.12,
     }),
-    faceDarkRed: new THREE.MeshPhysicalMaterial({
+    faceDarkRed: new THREE.MeshStandardMaterial({
       color: 0xb01e25,
       emissive: 0xd91c28,
       emissiveIntensity: 0.65,
       roughness: 0.16,
-      metalness: 0.08,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.1,
+      metalness: 0.14,
     }),
     sideReturn: new THREE.MeshStandardMaterial({
       color: 0x2b2425,
@@ -581,8 +577,8 @@ export function createJmdSignAssembly(isDark = true): JmdSignAssembly {
         bevelEnabled: true,
         bevelThickness: 0.028,
         bevelSize: 0.022,
-        bevelSegments: 4,
-        curveSegments: 22,
+        bevelSegments: 2,
+        curveSegments: 12,
       }),
     );
     const mesh = new THREE.Mesh(geo, [faceMat, materials.sideReturn]);
