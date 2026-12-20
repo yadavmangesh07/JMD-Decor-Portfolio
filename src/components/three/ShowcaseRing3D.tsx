@@ -131,19 +131,28 @@ export function ShowcaseRing3D({ items, onSelectItem }: ShowcaseRing3DProps) {
       const imgGeo = new THREE.PlaneGeometry(w, h);
       disposableGeos.push(imgGeo);
       const imgMat = new THREE.MeshBasicMaterial({
-        color: 0x262022,
+        color: 0xffffff,
         transparent: true,
         opacity: 1,
       });
       disposableMats.push(imgMat);
 
-      const tex = loader.load(item.src, (loaded) => {
-        loaded.colorSpace = THREE.SRGBColorSpace;
-        loaded.anisotropy = 4;
-        imgMat.color.setHex(0xffffff);
-        imgMat.map = loaded;
-        imgMat.needsUpdate = true;
-      });
+      const tex = loader.load(
+        item.src,
+        (loaded) => {
+          loaded.colorSpace = THREE.SRGBColorSpace;
+          loaded.anisotropy = 4;
+          imgMat.map = loaded;
+          imgMat.needsUpdate = true;
+        },
+        undefined,
+        () => {
+          imgMat.color.setHex(0x2a2224);
+          imgMat.needsUpdate = true;
+        },
+      );
+      tex.colorSpace = THREE.SRGBColorSpace;
+      imgMat.map = tex;
       disposableTex.push(tex);
 
       const imgMesh = new THREE.Mesh(imgGeo, imgMat);

@@ -39,10 +39,10 @@ export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
       id="top"
       ref={heroRef}
       onPointerMove={handlePointerMove}
-      className="hero-surface relative pt-[clamp(96px,12.5vh,140px)] pb-[clamp(48px,6vw,84px)]"
+      className="hero-surface studio-halo relative flex min-h-[100svh] flex-col justify-center pt-[clamp(92px,11vh,128px)] pb-[clamp(36px,4.5vw,60px)]"
     >
       <div className="wrap relative z-10">
-        <div className="grid grid-cols-1 items-center gap-[clamp(36px,5vw,76px)] lg:grid-cols-[minmax(0,1.22fr)_minmax(0,0.88fr)]">
+        <div className="grid grid-cols-1 items-center gap-[clamp(32px,4.5vw,68px)] lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1.02fr)]">
           {/* Copy */}
           <div className="min-w-0">
             <motion.p
@@ -227,6 +227,21 @@ export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
             </div>
           ))}
         </motion.div>
+
+        <motion.button
+          type="button"
+          onClick={() => onNavigate('about')}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.7, delay: 1.25 }}
+          aria-label="Scroll to About section"
+          className="font-mono-tech mx-auto mt-7 flex cursor-pointer items-center gap-3 text-[0.62rem] tracking-[0.22em] text-[var(--fg-2)] uppercase transition-colors hover:text-[var(--accent)]"
+        >
+          <span className="h-px w-8 bg-current opacity-50" />
+          <span>Scroll to explore</span>
+          <span className="inline-block animate-bounce text-[var(--accent)]">↓</span>
+          <span className="h-px w-8 bg-current opacity-50" />
+        </motion.button>
       </div>
     </section>
   );

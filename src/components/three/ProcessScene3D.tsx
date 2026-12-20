@@ -12,27 +12,22 @@ interface ProcessScene3DProps {
   progress: MotionValue<number>;
 }
 
-const MAX_CNC_SPARKS = 80;
+const MAX_CNC_SPARKS = 120;
+const DUST_COUNT = 160;
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
   return t * t * (3 - 2 * t);
 }
 
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
 /**
- * Unbroken, scroll-choreographed 8-stage 3D WebGL Fabrication Rig.
- * Reads `progress.get()` directly inside requestAnimationFrame for 60fps
- * silky cinema transitions with zero React re-renders per scroll frame.
- *
- * Stages:
- * 01 (0.00 - 0.125): Order & Brief — Blueprint wireframe sign materializes
- * 02 (0.125 - 0.25): Site Survey & CAD — Laser elevation scan plane sweeps across
- * 03 (0.25 - 0.375): Material & LED Spec — 4-layer exploded isometric stack
- * 04 (0.375 - 0.50): CNC & Fabrication — Close-up router spindle + sparks
- * 05 (0.50 - 0.625): Bench QA & Light Test — Layers clamp & LEDs ignite to 100%
- * 06 (0.625 - 0.75): Packing & Delivery — Protective transit crate cage closes around
- * 07 (0.75 - 0.875): Site Installation — Storefront facade + rigging hoist lowering
- * 08 (0.875 - 1.00): After-Sales Support — 360° telemetry orbit with diagnostic rings
+ * Full-bleed continuous 8-stage 3D WebGL Cinema Experience driven by scroll progress (0..1).
+ * Uses CatmullRomCurve3 camera & look-at splines plus distinct physical 3D props for every stage
+ * so scrolling feels like one unbroken keynote film from brief → fabrication → installation → support.
  */
 export function ProcessScene3D({ progress }: ProcessScene3DProps) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -63,9 +58,9 @@ export function ProcessScene3D({ progress }: ProcessScene3DProps) {
     }
 
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    renderer.setClearColor(0x120e0f, 1);
+    renderer.setClearColor(0x0c090a, 1);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.18;
+    renderer.toneMappingExposure = 1.22;
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -73,53 +68,154 @@ export function ProcessScene3D({ progress }: ProcessScene3DProps) {
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x120e0f, 0.042);
+    scene.fog = new THREE.FogExp2(0x0c090a, 0.028);
 
-    const camera = new THREE.PerspectiveCamera(35, 600 / 390, 0.1, 80);
-    camera.position.set(0, 0.6, 9.6);
+    const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 120);
 
-    // Lighting
-    const hemi = new THREE.HemisphereLight(0xf5eeee, 0x1a1214, 0.85);
+    // Smooth cinematic camera spline across 8 distinct storytelling angles
+    const camPosCurve = new THREE.CatmullRomCurve3(
+      [
+        new THREE.Vector3(-1.8, 6.2, 7.6),   // 01 Order: High overhead drafting table look
+        new THREE.Vector3(3.6, 0.9, 9.2),    // 02 Survey: Eye-level architectural laser scan sweep
+        new THREE.Vector3(-5.8, 3.6, 8.2),   // 03 Spec: Dramatic isometric exploded cutaway
+        new THREE.Vector3(2.4, 2.8, 6.4),    // 04 Build: Tight CNC gantry workshop close-up
+        new THREE.Vector3(0.0, 0.1, 8.2),    // 05 QA: Dead-center darkroom luminance check
+        new THREE.Vector3(-5.4, 2.4, 10.6),  // 06 Deliver: Pulled-back highway shipping crate
+        new THREE.Vector3(3.2, -0.4, 12.6),  // 07 Install: Low-angle storefront hoist hero reveal
+        new THREE.Vector3(-2.6, 1.8, 12.2),  // 08 Support: Wide majestic telemetry showcase orbit
+      ],
+      false,
+      'catmullrom',
+      0.45,
+    );
+
+    const camLookCurve = new THREE.CatmullRomCurve3(
+      [
+        new THREE.Vector3(0, -0.2, 0),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, 0, 0.2),
+        new THREE.Vector3(0.2, 0.1, 0.3),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, 0.5, -0.8),
+        new THREE.Vector3(0, 0.1, -0.4),
+      ],
+      false,
+      'catmullrom',
+      0.45,
+    );
+
+    // Lighting rig
+    const hemi = new THREE.HemisphereLight(0xf5eeee, 0x160f11, 0.78);
     scene.add(hemi);
 
-    const key = new THREE.DirectionalLight(0xffffff, 2.2);
-    key.position.set(5, 8, 7);
-    scene.add(key);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+    keyLight.position.set(6, 10, 8);
+    scene.add(keyLight);
 
-    const rim = new THREE.DirectionalLight(0xff3a45, 1.5);
-    rim.position.set(-6, 3, -5);
-    scene.add(rim);
+    const rimLight = new THREE.DirectionalLight(0xff3a45, 1.8);
+    rimLight.position.set(-7, 4, -5);
+    scene.add(rimLight);
 
-    const glowPt = new THREE.PointLight(0xff2a38, 3.0, 14, 1.6);
-    glowPt.position.set(0, 0.2, 2.4);
-    scene.add(glowPt);
+    const signGlow = new THREE.PointLight(0xff2835, 3.2, 18, 1.5);
+    signGlow.position.set(0, 0.2, 2.4);
+    scene.add(signGlow);
 
-    // Architectural drafting floor
+    const storefrontWash = new THREE.PointLight(0xffc99e, 0, 20, 1.6);
+    storefrontWash.position.set(0, -2.1, 1.8);
+    scene.add(storefrontWash);
+
+    // Architectural drafting floor grid
     const gridTex = createBlueprintGridTexture(true);
-    gridTex.repeat.set(6, 6);
-    const floorGeo = new THREE.PlaneGeometry(24, 24);
+    gridTex.repeat.set(10, 10);
+    const floorGeo = new THREE.PlaneGeometry(46, 46);
     floorGeo.rotateX(-Math.PI / 2);
     const floorMat = new THREE.MeshBasicMaterial({
       map: gridTex,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.42,
       depthWrite: false,
     });
     const floor = new THREE.Mesh(floorGeo, floorMat);
-    floor.position.y = -2.45;
+    floor.position.y = -2.85;
     scene.add(floor);
 
-    // Root pivot for user drag override
-    const orbitGroup = new THREE.Group();
-    scene.add(orbitGroup);
+    // Ambient floating dust motes for real atmospheric cinema depth
+    const dustPos = new Float32Array(DUST_COUNT * 3);
+    for (let i = 0; i < DUST_COUNT; i++) {
+      dustPos[i * 3] = (Math.random() - 0.5) * 24;
+      dustPos[i * 3 + 1] = (Math.random() - 0.5) * 12;
+      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 18;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    const dustMat = new THREE.PointsMaterial({
+      color: 0xffc6c9,
+      size: 0.055,
+      transparent: true,
+      opacity: 0.34,
+      depthWrite: false,
+    });
+    const dust = new THREE.Points(dustGeo, dustMat);
+    scene.add(dust);
 
-    // Core 3D Sign Assembly
+    // User drag-orbit offset group
+    const worldPivot = new THREE.Group();
+    scene.add(worldPivot);
+
+    // Core 3D Sign Assembly (exact extruded JMD mark + 4 layers)
     const sign = createJmdSignAssembly(true);
-    orbitGroup.add(sign.root);
+    worldPivot.add(sign.root);
 
-    // Stage 02: Sweeping Laser Elevation Scanner Plane
-    const scanGeo = new THREE.PlaneGeometry(0.06, 4.7);
-    const scanMat = new THREE.MeshBasicMaterial({
+    // Extra deep exploded separation overrides so Stage 03 looks dramatic!
+    const applyDeepExplode = (amount: number) => {
+      const a = Math.max(0, Math.min(1, amount));
+      sign.backplateGroup.position.z = -a * 2.1;
+      sign.subframeGroup.position.z = -a * 0.85;
+      sign.haloGroup.position.z = a * 0.35;
+      sign.ledGroup.position.z = a * 0.85;
+      sign.standoffsGroup.position.z = a * 1.15;
+      sign.lettersGroup.position.z = a * 2.35;
+      sign.wireframeGroup.position.z = a * 2.35;
+    };
+
+    // --- STAGE 01: Drafting Blueprint Table & Approval Stamp ---
+    const bpGroup = new THREE.Group();
+    const bpSheetGeo = new THREE.PlaneGeometry(8.2, 5.4);
+    bpSheetGeo.rotateX(-Math.PI / 2);
+    const bpSheetMat = new THREE.MeshBasicMaterial({
+      color: 0x1a1416,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+    });
+    const bpSheet = new THREE.Mesh(bpSheetGeo, bpSheetMat);
+    bpSheet.position.y = -2.25;
+    bpGroup.add(bpSheet);
+
+    const bpFrameGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(8.2, 0.06, 5.4));
+    const bpFrameMat = new THREE.LineBasicMaterial({ color: 0xff3a45, transparent: true, opacity: 0 });
+    const bpFrame = new THREE.LineSegments(bpFrameGeo, bpFrameMat);
+    bpFrame.position.y = -2.22;
+    bpGroup.add(bpFrame);
+
+    const stampRingGeo = new THREE.RingGeometry(1.1, 1.24, 48);
+    stampRingGeo.rotateX(-Math.PI / 2);
+    const stampRingMat = new THREE.MeshBasicMaterial({
+      color: 0xff3a45,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+    });
+    const stampRing = new THREE.Mesh(stampRingGeo, stampRingMat);
+    stampRing.position.set(2.8, -2.18, 1.65);
+    bpGroup.add(stampRing);
+    worldPivot.add(bpGroup);
+
+    // --- STAGE 02: Sweeping Volumetric Laser Elevation Curtain + Survey Beacons ---
+    const scanGroup = new THREE.Group();
+    const scanBeamGeo = new THREE.PlaneGeometry(0.08, 5.6);
+    const scanBeamMat = new THREE.MeshBasicMaterial({
       color: 0xff3a45,
       transparent: true,
       opacity: 0,
@@ -127,38 +223,115 @@ export function ProcessScene3D({ progress }: ProcessScene3DProps) {
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    const scanBar = new THREE.Mesh(scanGeo, scanMat);
-    scanBar.position.set(0, 0, 0.85);
-    orbitGroup.add(scanBar);
+    const scanBeam = new THREE.Mesh(scanBeamGeo, scanBeamMat);
+    scanBeam.rotation.y = Math.PI / 2;
+    scanBeam.position.z = 0.2;
+    scanGroup.add(scanBeam);
 
-    const scanHaloGeo = new THREE.PlaneGeometry(0.95, 4.8);
-    const scanHaloMat = new THREE.MeshBasicMaterial({
-      map: createGlowTexture('rgba(255,58,69,0.55)', 'rgba(255,30,45,0.12)'),
+    const scanCurtainGeo = new THREE.PlaneGeometry(2.8, 5.6);
+    const scanCurtainMat = new THREE.MeshBasicMaterial({
+      map: createGlowTexture('rgba(255,58,69,0.72)', 'rgba(255,20,34,0.18)'),
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
-    const scanHalo = new THREE.Mesh(scanHaloGeo, scanHaloMat);
-    scanBar.add(scanHalo);
+    const scanCurtain = new THREE.Mesh(scanCurtainGeo, scanCurtainMat);
+    scanCurtain.position.z = 0.9;
+    scanBeam.add(scanCurtain);
 
-    // Stage 04: Articulated CNC Router Spindle Head + Sparks
-    const cncGroup = new THREE.Group();
-    const cncBodyGeo = new THREE.CylinderGeometry(0.18, 0.14, 0.65, 20);
-    cncBodyGeo.rotateX(Math.PI / 2);
-    const cncMat = new THREE.MeshStandardMaterial({ color: 0xded8d9, metalness: 0.92, roughness: 0.22 });
-    const cncBody = new THREE.Mesh(cncBodyGeo, cncMat);
-    cncBody.position.z = 0.65;
-    const cncBitGeo = new THREE.ConeGeometry(0.075, 0.4, 16);
-    cncBitGeo.rotateX(-Math.PI / 2);
-    const cncBit = new THREE.Mesh(cncBitGeo, new THREE.MeshBasicMaterial({ color: 0xffb36b }));
-    cncBit.position.z = 0.2;
-    cncGroup.add(cncBody, cncBit);
-    cncGroup.visible = false;
-    sign.root.add(cncGroup);
+    const beaconGeo = new THREE.OctahedronGeometry(0.14, 0);
+    const beaconMat = new THREE.MeshBasicMaterial({ color: 0xff6b72, transparent: true, opacity: 0 });
+    const beacons: THREE.Mesh[] = [];
+    const beaconCoords: [number, number][] = [
+      [-2.85, 1.95], [2.85, 1.95], [-2.85, -1.95], [2.85, -1.95], [0, 1.95], [0, -1.95],
+    ];
+    beaconCoords.forEach(([bx, by]) => {
+      const bm = new THREE.Mesh(beaconGeo, beaconMat.clone());
+      bm.position.set(bx, by, 0.4);
+      scanGroup.add(bm);
+      beacons.push(bm);
+    });
+    worldPivot.add(scanGroup);
 
-    const cncPerimeter = sampleChamferedPerimeter(sign.plateWidth + 0.04, sign.plateHeight + 0.04, 0.28, 220);
+    // --- STAGE 03: Extended Exploded Projection Guide Lines ---
+    const extGuideGeo = new THREE.BufferGeometry();
+    const extGuidePts: number[] = [];
+    const gx = sign.plateWidth / 2 - 0.35;
+    const gy = sign.plateHeight / 2 - 0.35;
+    for (const [cx, cy] of [[-gx, gy], [gx, gy], [-gx, -gy], [gx, -gy]]) {
+      extGuidePts.push(cx, cy, -2.15, cx, cy, 2.45);
+    }
+    extGuideGeo.setAttribute('position', new THREE.Float32BufferAttribute(extGuidePts, 3));
+    const extGuideMat = new THREE.LineDashedMaterial({
+      color: 0xff4a55,
+      dashSize: 0.16,
+      gapSize: 0.12,
+      transparent: true,
+      opacity: 0,
+    });
+    const extGuides = new THREE.LineSegments(extGuideGeo, extGuideMat);
+    extGuides.computeLineDistances();
+    worldPivot.add(extGuides);
+
+    // --- STAGE 04: Real Articulated Overhead CNC Gantry Bridge + Router Spindle + Sparks ---
+    const gantryGroup = new THREE.Group();
+    const steelMat = new THREE.MeshStandardMaterial({
+      color: 0x3b3335,
+      metalness: 0.88,
+      roughness: 0.28,
+      transparent: true,
+      opacity: 0,
+    });
+    const accentRailMat = new THREE.MeshStandardMaterial({
+      color: 0xff3a45,
+      emissive: 0xd9141e,
+      emissiveIntensity: 0.55,
+      transparent: true,
+      opacity: 0,
+    });
+
+    const sideRailGeo = new THREE.BoxGeometry(0.18, 5.2, 0.28);
+    const leftRail = new THREE.Mesh(sideRailGeo, steelMat);
+    leftRail.position.set(-3.35, 0, 0.85);
+    const rightRail = new THREE.Mesh(sideRailGeo, steelMat);
+    rightRail.position.set(3.35, 0, 0.85);
+    gantryGroup.add(leftRail, rightRail);
+
+    const bridgeGeo = new THREE.BoxGeometry(7.0, 0.28, 0.34);
+    const bridgeBar = new THREE.Mesh(bridgeGeo, steelMat);
+    bridgeBar.position.set(0, 0, 1.02);
+    const bridgeStripe = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.06, 0.36), accentRailMat);
+    bridgeBar.add(bridgeStripe);
+    gantryGroup.add(bridgeBar);
+
+    const carriageGroup = new THREE.Group();
+    const spindleHousing = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.18, 0.85, 20).rotateX(Math.PI / 2),
+      steelMat,
+    );
+    spindleHousing.position.z = 0.55;
+    const spindleBit = new THREE.Mesh(
+      new THREE.ConeGeometry(0.085, 0.45, 16).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xffc07a }),
+    );
+    spindleBit.position.z = 0.05;
+    const sparkCore = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: createGlowTexture('rgba(255,255,255,1)', 'rgba(255,105,50,0.85)'),
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    );
+    sparkCore.scale.set(1.2, 1.2, 1);
+    sparkCore.position.z = -0.14;
+    carriageGroup.add(spindleHousing, spindleBit, sparkCore);
+    bridgeBar.add(carriageGroup);
+    worldPivot.add(gantryGroup);
+
+    // CNC cutting perimeter + spark shower
+    const cncPath = sampleChamferedPerimeter(sign.plateWidth + 0.06, sign.plateHeight + 0.06, 0.28, 220);
     const spPos = new Float32Array(MAX_CNC_SPARKS * 3);
     const spVel = new Float32Array(MAX_CNC_SPARKS * 3);
     const spLife = new Float32Array(MAX_CNC_SPARKS);
@@ -171,108 +344,179 @@ export function ProcessScene3D({ progress }: ProcessScene3DProps) {
     const spGeo = new THREE.BufferGeometry();
     spGeo.setAttribute('position', new THREE.BufferAttribute(spPos, 3));
     const spMat = new THREE.PointsMaterial({
-      color: 0xffa660,
-      size: 0.095,
+      color: 0xffb36b,
+      size: 0.11,
       transparent: true,
       opacity: 0,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const spPts = new THREE.Points(spGeo, spMat);
-    sign.root.add(spPts);
-    let spIdx = 0;
+    worldPivot.add(spPts);
+    let spCursor = 0;
 
-    // Stage 05: QA Photometric Diagnostic Ring
-    const qaRingGeo = new THREE.TorusGeometry(3.45, 0.025, 12, 80);
-    const qaRingMat = new THREE.MeshBasicMaterial({
+    // --- STAGE 05: Triple Photometric QA Diagnostic Rings ---
+    const qaGroup = new THREE.Group();
+    const qaRings: THREE.Mesh[] = [];
+    const qaGeos: THREE.BufferGeometry[] = [];
+    const qaMats: THREE.MeshBasicMaterial[] = [];
+    for (let r = 0; r < 3; r++) {
+      const rg = new THREE.TorusGeometry(2.9 + r * 0.72, 0.025, 12, 96);
+      const rm = new THREE.MeshBasicMaterial({
+        color: r === 1 ? 0xffffff : 0xff3a45,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(rg, rm);
+      mesh.position.z = 0.18;
+      qaGroup.add(mesh);
+      qaRings.push(mesh);
+      qaGeos.push(rg);
+      qaMats.push(rm);
+    }
+    worldPivot.add(qaGroup);
+
+    // --- STAGE 06: Slatted Industrial Shipping Crate + Highway Speed Rails ---
+    const crateGroup = new THREE.Group();
+    const crateMat = new THREE.MeshStandardMaterial({
+      color: 0x8f6f4c,
+      roughness: 0.85,
+      metalness: 0.1,
+      transparent: true,
+      opacity: 0,
+    });
+    const strapMat = new THREE.MeshStandardMaterial({
+      color: 0xff2835,
+      emissive: 0xd9141e,
+      emissiveIntensity: 0.45,
+      transparent: true,
+      opacity: 0,
+    });
+    const crateGeos: THREE.BufferGeometry[] = [];
+
+    // Protective slat beams top/bottom/front/back
+    const slatHGeo = new THREE.BoxGeometry(6.45, 0.24, 1.48);
+    const slatVGeo = new THREE.BoxGeometry(0.24, 4.7, 1.48);
+    crateGeos.push(slatHGeo, slatVGeo);
+    for (const sy of [-2.22, 0, 2.22]) {
+      const m = new THREE.Mesh(slatHGeo, crateMat);
+      m.position.y = sy;
+      crateGroup.add(m);
+    }
+    for (const sx of [-3.12, 3.12]) {
+      const m = new THREE.Mesh(slatVGeo, crateMat);
+      m.position.x = sx;
+      crateGroup.add(m);
+    }
+    const strapGeo = new THREE.BoxGeometry(0.22, 4.82, 1.56);
+    crateGeos.push(strapGeo);
+    for (const sx of [-1.65, 1.65]) {
+      const s = new THREE.Mesh(strapGeo, strapMat);
+      s.position.x = sx;
+      crateGroup.add(s);
+    }
+    worldPivot.add(crateGroup);
+
+    // Highway luminous motion lanes underneath crate
+    const laneGeo = new THREE.PlaneGeometry(0.12, 1.6);
+    laneGeo.rotateX(-Math.PI / 2);
+    const laneMat = new THREE.MeshBasicMaterial({
       color: 0xff4c57,
       transparent: true,
       opacity: 0,
       blending: THREE.AdditiveBlending,
-      depthWrite: false,
     });
-    const qaRing = new THREE.Mesh(qaRingGeo, qaRingMat);
-    qaRing.position.z = 0.15;
-    orbitGroup.add(qaRing);
-
-    // Stage 06: Protective Transit Crate Cage + Crimson Strapping
-    const crateGroup = new THREE.Group();
-    const crateBoxGeo = new THREE.BoxGeometry(6.35, 4.55, 1.35);
-    const crateEdgeGeo = new THREE.EdgesGeometry(crateBoxGeo);
-    const crateEdgeMat = new THREE.LineBasicMaterial({
-      color: 0xf5d4a8,
-      transparent: true,
-      opacity: 0,
-    });
-    const crateEdges = new THREE.LineSegments(crateEdgeGeo, crateEdgeMat);
-    crateGroup.add(crateEdges);
-
-    const strapGeo = new THREE.BoxGeometry(0.18, 4.62, 1.42);
-    const strapMat = new THREE.MeshStandardMaterial({
-      color: 0xff313c,
-      emissive: 0xd9141e,
-      emissiveIntensity: 0.4,
-      transparent: true,
-      opacity: 0,
-    });
-    for (const sx of [-1.75, 1.75]) {
-      const strap = new THREE.Mesh(strapGeo, strapMat);
-      strap.position.x = sx;
-      crateGroup.add(strap);
+    const lanes: THREE.Mesh[] = [];
+    for (let i = 0; i < 16; i++) {
+      const ln = new THREE.Mesh(laneGeo, laneMat);
+      ln.position.set(i % 2 === 0 ? -2.4 : 2.4, -2.78, -14 + Math.floor(i / 2) * 3.8);
+      worldPivot.add(ln);
+      lanes.push(ln);
     }
-    orbitGroup.add(crateGroup);
 
-    // Stage 07: Architectural Storefront Facade Wall & Rigging Cables
-    const facadeGroup = new THREE.Group();
-    const wallGeo = new THREE.BoxGeometry(10.8, 6.2, 0.55);
-    const wallMat = new THREE.MeshStandardMaterial({
-      color: 0x221b1c,
-      roughness: 0.65,
-      metalness: 0.25,
+    // --- STAGE 07: Architectural Storefront Building Facade + Canopy + Crane Hoist Cables ---
+    const storefrontGroup = new THREE.Group();
+    const facadeMat = new THREE.MeshStandardMaterial({
+      color: 0x1e181a,
+      roughness: 0.62,
+      metalness: 0.35,
       transparent: true,
       opacity: 0,
     });
-    const wall = new THREE.Mesh(wallGeo, wallMat);
-    wall.position.set(0, 0.2, -0.85);
-    facadeGroup.add(wall);
+    const facadeWall = new THREE.Mesh(new THREE.BoxGeometry(14.6, 8.8, 1.2), facadeMat);
+    facadeWall.position.set(0, 0.9, -1.6);
+    storefrontGroup.add(facadeWall);
 
-    const cableMat = new THREE.LineBasicMaterial({ color: 0xdcd6d6, transparent: true, opacity: 0 });
+    // Storefront awning ledge
+    const canopyMat = new THREE.MeshStandardMaterial({
+      color: 0x2a2325,
+      metalness: 0.72,
+      roughness: 0.35,
+      transparent: true,
+      opacity: 0,
+    });
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(13.8, 0.38, 2.2), canopyMat);
+    canopy.position.set(0, -1.8, -0.45);
+    storefrontGroup.add(canopy);
+
+    // Warm lit showroom glass panels underneath the canopy
+    const glassMat = new THREE.MeshBasicMaterial({
+      color: 0xffdfc2,
+      transparent: true,
+      opacity: 0,
+    });
+    for (const gxPos of [-4.2, -1.4, 1.4, 4.2]) {
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.2), glassMat);
+      pane.position.set(gxPos, -3.15, -0.96);
+      storefrontGroup.add(pane);
+    }
+
+    // Twin steel crane hoist cables lowering sign
+    const cableMat = new THREE.LineBasicMaterial({ color: 0xe5dfdf, transparent: true, opacity: 0 });
     const cableGeos: THREE.BufferGeometry[] = [];
-    for (const cx of [-2.05, 2.05]) {
+    const cables: THREE.Line[] = [];
+    for (const cx of [-2.15, 2.15]) {
       const cg = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(cx, 1.9, 0.05),
-        new THREE.Vector3(cx, 6.2, 0.05),
+        new THREE.Vector3(cx, 1.9, 0),
+        new THREE.Vector3(cx, 9.5, 0),
       ]);
       cableGeos.push(cg);
-      const cable = new THREE.Line(cg, cableMat);
-      facadeGroup.add(cable);
+      const ln = new THREE.Line(cg, cableMat);
+      storefrontGroup.add(ln);
+      cables.push(ln);
     }
-    orbitGroup.add(facadeGroup);
+    worldPivot.add(storefrontGroup);
 
-    // Stage 08: Dual Orbital After-Sales Support Telemetry Rings
-    const supRing1Geo = new THREE.TorusGeometry(3.85, 0.022, 12, 96);
-    const supRing2Geo = new THREE.TorusGeometry(4.28, 0.016, 12, 96);
-    const supRingMat = new THREE.MeshBasicMaterial({
-      color: 0xff5a62,
-      transparent: true,
-      opacity: 0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const supRing1 = new THREE.Mesh(supRing1Geo, supRingMat);
-    const supRing2 = new THREE.Mesh(supRing2Geo, supRingMat);
-    supRing1.rotation.x = Math.PI * 0.36;
-    supRing2.rotation.x = -Math.PI * 0.28;
-    supRing2.rotation.y = Math.PI * 0.16;
-    orbitGroup.add(supRing1, supRing2);
+    // --- STAGE 08: 3 Counter-Rotating Orbital Telemetry Rings & Service Beacons ---
+    const supportGroup = new THREE.Group();
+    const supMat1 = new THREE.MeshBasicMaterial({ color: 0xff3a45, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    const supMat2 = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    const supRingA = new THREE.Mesh(new THREE.TorusGeometry(4.35, 0.024, 12, 110), supMat1);
+    const supRingB = new THREE.Mesh(new THREE.TorusGeometry(5.15, 0.016, 12, 110), supMat2);
+    const supRingC = new THREE.Mesh(new THREE.TorusGeometry(5.85, 0.018, 12, 110), supMat1);
+    supRingA.rotation.x = Math.PI * 0.38;
+    supRingB.rotation.x = -Math.PI * 0.24;
+    supRingB.rotation.y = Math.PI * 0.22;
+    supRingC.rotation.x = Math.PI * 0.14;
+    supRingC.rotation.y = -Math.PI * 0.36;
+    const nodeGeo = new THREE.SphereGeometry(0.11, 14, 14);
+    const nodeA = new THREE.Mesh(nodeGeo, supMat1);
+    nodeA.position.x = 4.35;
+    supRingA.add(nodeA);
+    const nodeB = new THREE.Mesh(nodeGeo, supMat2);
+    nodeB.position.y = 5.15;
+    supRingB.add(nodeB);
+    supportGroup.add(supRingA, supRingB, supRingC);
+    worldPivot.add(supportGroup);
 
-    // Interactive drag override
+    // Drag-to-orbit override
     let dragX = 0;
     let dragY = 0;
     let dragging = false;
     let lx = 0;
     let ly = 0;
-
     const onDown = (e: PointerEvent) => {
       dragging = true;
       lx = e.clientX;
@@ -281,10 +525,10 @@ export function ProcessScene3D({ progress }: ProcessScene3DProps) {
     };
     const onMove = (e: PointerEvent) => {
       if (!dragging) return;
-      dragY += (e.clientX - lx) * 0.008;
-      dragX += (e.clientY - ly) * 0.006;
-      dragX = Math.max(-0.55, Math.min(0.55, dragX));
-      dragY = Math.max(-1.2, Math.min(1.2, dragY));
+      dragY += (e.clientX - lx) * 0.0065;
+      dragX += (e.clientY - ly) * 0.005;
+      dragX = Math.max(-0.45, Math.min(0.45, dragX));
+      dragY = Math.max(-1.1, Math.min(1.1, dragY));
       lx = e.clientX;
       ly = e.clientY;
     };
@@ -292,7 +536,6 @@ export function ProcessScene3D({ progress }: ProcessScene3DProps) {
       dragging = false;
       wrap.releasePointerCapture?.(e.pointerId);
     };
-
     wrap.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerup', onUp, { passive: true });
@@ -309,106 +552,109 @@ export function ProcessScene3D({ progress }: ProcessScene3DProps) {
     const ro = new ResizeObserver(resize);
     ro.observe(host);
 
-    let inView = true;
-    const io = new IntersectionObserver((entries) => {
-      inView = entries[0]?.isIntersecting ?? true;
-    });
-    io.observe(wrap);
-
+    const tmpPos = new THREE.Vector3();
+    const tmpLook = new THREE.Vector3();
+    let smoothP = 0;
     let rafId = 0;
     let prev = performance.now();
 
     const animate = (now: number) => {
       rafId = requestAnimationFrame(animate);
-      if (!inView) return;
-
       const dt = Math.min(0.05, (now - prev) / 1000);
       prev = now;
       const t = now * 0.001;
-      const p = Math.max(0, Math.min(1, progress.get()));
+
+      const targetP = Math.max(0, Math.min(1, progress.get()));
+      smoothP += (targetP - smoothP) * Math.min(1, dt * 6.5);
 
       if (!dragging) {
         dragX *= Math.pow(0.94, dt * 60);
         dragY *= Math.pow(0.94, dt * 60);
       }
 
-      // Compute smooth stage weights
-      const wOrder = 1 - smoothstep(0.09, 0.16, p);
-      const wSurvey = smoothstep(0.1, 0.16, p) * (1 - smoothstep(0.22, 0.28, p));
-      const wExplode = smoothstep(0.22, 0.3, p) * (1 - smoothstep(0.36, 0.43, p));
-      const wCnc = smoothstep(0.35, 0.41, p) * (1 - smoothstep(0.49, 0.55, p));
-      const wQa = smoothstep(0.48, 0.55, p) * (1 - smoothstep(0.62, 0.68, p));
-      const wCrate = smoothstep(0.61, 0.67, p) * (1 - smoothstep(0.74, 0.8, p));
-      const wInstall = smoothstep(0.73, 0.79, p) * (1 - smoothstep(0.87, 0.93, p));
-      const wSupport = smoothstep(0.86, 0.93, p);
+      // Drive continuous Catmull-Rom camera spline strictly from scroll progress
+      camPosCurve.getPointAt(smoothP, tmpPos);
+      camLookCurve.getPointAt(smoothP, tmpLook);
+      camera.position.copy(tmpPos);
+      camera.lookAt(tmpLook);
 
-      // Camera choreography across the 8 stations
-      const targetRotY =
-        -0.36 * wOrder +
-        0.18 * wSurvey +
-        -0.68 * wExplode +
-        0.42 * wCnc +
-        0.0 * wQa +
-        -0.52 * wCrate +
-        0.22 * wInstall +
-        Math.sin(t * 0.5) * 0.42 * wSupport +
-        dragY;
+      // Gentle ambient drift + user drag orbit
+      worldPivot.rotation.y = dragY + Math.sin(t * 0.35) * 0.04;
+      worldPivot.rotation.x = dragX;
 
-      const targetRotX =
-        0.24 * wOrder +
-        0.06 * wSurvey +
-        0.34 * wExplode +
-        0.16 * wCnc +
-        0.04 * wQa +
-        0.28 * wCrate +
-        -0.06 * wInstall +
-        0.14 * wSupport +
-        dragX;
+      // Subtle floating dust drift
+      dust.rotation.y = t * 0.015;
 
-      orbitGroup.rotation.y += (targetRotY - orbitGroup.rotation.y) * Math.min(1, dt * 4.5);
-      orbitGroup.rotation.x += (targetRotX - orbitGroup.rotation.x) * Math.min(1, dt * 4.5);
+      // Stage activation weights (smooth cross-blends along the unbroken scroll film)
+      const wOrder = 1 - smoothstep(0.09, 0.145, smoothP);
+      const wSurvey = smoothstep(0.095, 0.15, smoothP) * (1 - smoothstep(0.22, 0.275, smoothP));
+      const wSpec = smoothstep(0.22, 0.285, smoothP) * (1 - smoothstep(0.355, 0.41, smoothP));
+      const wCnc = smoothstep(0.35, 0.405, smoothP) * (1 - smoothstep(0.48, 0.535, smoothP));
+      const wQa = smoothstep(0.475, 0.535, smoothP) * (1 - smoothstep(0.61, 0.665, smoothP));
+      const wDeliver = smoothstep(0.6, 0.66, smoothP) * (1 - smoothstep(0.735, 0.79, smoothP));
+      const wInstall = smoothstep(0.73, 0.79, smoothP) * (1 - smoothstep(0.865, 0.915, smoothP));
+      const wSupport = smoothstep(0.855, 0.92, smoothP);
 
-      const camZ = 9.8 + wExplode * 1.4 - wCnc * 1.35 + wInstall * 1.15 + wSupport * 0.75;
-      camera.position.z += (camZ - camera.position.z) * Math.min(1, dt * 4.0);
+      // 01: Drafting blueprint table & sign extruding upward
+      bpSheetMat.opacity = wOrder * 0.9;
+      bpFrameMat.opacity = wOrder * 0.85;
+      stampRingMat.opacity = wOrder * (0.55 + Math.sin(t * 3.5) * 0.25);
+      stampRing.scale.setScalar(0.92 + Math.sin(t * 2.5) * 0.08);
+      sign.wireframeGroup.visible = wOrder > 0.05 || wSurvey > 0.08;
+      sign.materials.wireframe.opacity = Math.max(wOrder * 0.95, wSurvey * 0.5);
+      sign.lettersGroup.scale.z = lerp(1, 0.22 + (1 - wOrder) * 0.78, wOrder);
 
-      // Stage 01: CAD Wireframe blend
-      sign.wireframeGroup.visible = wOrder > 0.05 || wSurvey > 0.1;
-      sign.materials.wireframe.opacity = Math.max(wOrder * 0.95, wSurvey * 0.55);
+      // 02: Laser elevation scan sweeps linearly with scroll + gentle breathe
+      const surveyLocal = Math.max(0, Math.min(1, (smoothP - 0.125) / 0.125));
+      const scanX = lerp(-3.1, 3.1, surveyLocal);
+      scanBeam.position.x = scanX;
+      scanBeamMat.opacity = wSurvey * 0.95;
+      scanCurtainMat.opacity = wSurvey * 0.72;
+      beacons.forEach((b, i) => {
+        const bm = b.material as THREE.MeshBasicMaterial;
+        const passed = scanX >= beaconCoords[i][0] - 0.1;
+        bm.opacity = wSurvey * (passed ? 0.95 : 0.22);
+        b.rotation.y = t * 2 + i;
+      });
 
-      // Stage 02: Laser elevation scanner sweep
-      scanMat.opacity = wSurvey * 0.85;
-      scanHaloMat.opacity = wSurvey * 0.7;
-      scanBar.position.x = Math.sin(t * 1.9) * 2.85;
+      // 03: Deep dramatic 4-layer Exploded Stack driven continuously by scroll
+      applyDeepExplode(wSpec);
+      extGuideMat.opacity = wSpec * 0.72;
 
-      // Stage 03: True 3D exploded 4-layer stack
-      sign.setExplode(wExplode * 1.0);
+      // 04: Real articulated CNC gantry cutting the perimeter with flying sparks
+      const cncLocal = Math.max(0, Math.min(1, (smoothP - 0.375) / 0.125));
+      steelMat.opacity = wCnc * 0.95;
+      accentRailMat.opacity = wCnc * 0.95;
+      gantryGroup.visible = wCnc > 0.04;
+      if (gantryGroup.visible) {
+        const pIdx = Math.floor(((cncLocal * 1.35 + t * 0.08) % 1) * cncPath.length);
+        const pt = cncPath[Math.min(cncPath.length - 1, pIdx)];
+        bridgeBar.position.y = pt.y;
+        carriageGroup.position.x = pt.x;
+        sparkCore.scale.setScalar(0.95 + Math.sin(t * 28) * 0.25);
 
-      // Stage 04: CNC Spindle + Sparks
-      cncGroup.visible = wCnc > 0.08;
-      if (cncGroup.visible) {
-        const ptIdx = Math.floor(((t * 0.28) % 1) * cncPerimeter.length);
-        const pt = cncPerimeter[Math.min(cncPerimeter.length - 1, ptIdx)];
-        cncGroup.position.set(pt.x, pt.y, 0.08);
-        const i = spIdx;
-        spIdx = (spIdx + 1) % MAX_CNC_SPARKS;
-        const i3 = i * 3;
-        spPos[i3] = pt.x;
-        spPos[i3 + 1] = pt.y;
-        spPos[i3 + 2] = 0.24;
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 1.1 + Math.random() * 2.4;
-        spVel[i3] = Math.cos(ang) * spd;
-        spVel[i3 + 1] = Math.sin(ang) * spd + 1.0;
-        spVel[i3 + 2] = 0.9 + Math.random() * 1.8;
-        spLife[i] = 0;
-        spMax[i] = 0.26 + Math.random() * 0.36;
+        for (let k = 0; k < 2; k++) {
+          const i = spCursor;
+          spCursor = (spCursor + 1) % MAX_CNC_SPARKS;
+          const i3 = i * 3;
+          spPos[i3] = pt.x;
+          spPos[i3 + 1] = pt.y;
+          spPos[i3 + 2] = 0.25;
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.4 + Math.random() * 3.0;
+          spVel[i3] = Math.cos(ang) * spd;
+          spVel[i3 + 1] = Math.sin(ang) * spd + 1.2;
+          spVel[i3 + 2] = 1.0 + Math.random() * 2.2;
+          spLife[i] = 0;
+          spMax[i] = 0.28 + Math.random() * 0.4;
+        }
       }
-      spMat.opacity = wCnc * 0.92;
+      spMat.opacity = wCnc * 0.96;
       for (let i = 0; i < MAX_CNC_SPARKS; i++) {
         const i3 = i * 3;
         if (spLife[i] < spMax[i]) {
           spLife[i] += dt;
-          spVel[i3 + 1] -= 7.2 * dt;
+          spVel[i3 + 1] -= 8.4 * dt;
           spPos[i3] += spVel[i3] * dt;
           spPos[i3 + 1] += spVel[i3 + 1] * dt;
           spPos[i3 + 2] += spVel[i3 + 2] * dt;
@@ -418,28 +664,47 @@ export function ProcessScene3D({ progress }: ProcessScene3DProps) {
       }
       spGeo.attributes.position.needsUpdate = true;
 
-      // Stage 05: Bench QA 100% illumination pulse
-      const litVal = 0.28 + wExplode * 0.4 + wCnc * 0.25 + wQa * 1.35 + wInstall * 1.15 + wSupport * 0.95;
-      sign.setLit(litVal);
-      glowPt.intensity = 1.2 + litVal * 2.8;
-      qaRingMat.opacity = wQa * (0.55 + Math.sin(t * 4) * 0.2);
-      qaRing.scale.setScalar(0.95 + wQa * (0.08 + Math.sin(t * 3.2) * 0.04));
+      // 05: Darkroom QA light wave + triple expanding rings
+      const litIntensity =
+        0.18 + wSurvey * 0.28 + wSpec * 0.52 + wCnc * 0.35 + wQa * 1.45 + wInstall * 1.2 + wSupport * 1.15;
+      sign.setLit(litIntensity);
+      signGlow.intensity = 1.0 + litIntensity * 3.2;
+      qaRings.forEach((ring, r) => {
+        const phase = (t * 0.65 + r * 0.33) % 1;
+        ring.scale.setScalar(0.85 + phase * 0.52);
+        qaMats[r].opacity = wQa * (1 - phase) * 0.85;
+      });
 
-      // Stage 06: Transit Crate cage + Crimson straps
-      crateEdgeMat.opacity = wCrate * 0.85;
-      strapMat.opacity = wCrate * 0.92;
-      crateGroup.scale.setScalar(1.22 - wCrate * 0.22);
+      // 06: Slatted shipping crate slides shut + highway speed lanes rush backward
+      crateMat.opacity = wDeliver * 0.94;
+      strapMat.opacity = wDeliver * 0.96;
+      crateGroup.scale.setScalar(lerp(1.38, 1.0, wDeliver));
+      laneMat.opacity = wDeliver * 0.68;
+      lanes.forEach((ln) => {
+        ln.position.z += dt * 16 * wDeliver;
+        if (ln.position.z > 14) ln.position.z -= 30;
+      });
 
-      // Stage 07: Facade installation + lowering hoist
-      wallMat.opacity = wInstall * 0.94;
-      cableMat.opacity = wInstall * 0.72;
-      const hoistLift = wInstall * Math.max(0, Math.sin(t * 1.15) * 0.45 + 0.25) * 0.55;
-      sign.root.position.y = hoistLift;
+      // 07: Storefront facade rises & crane cables smoothly lower sign down into position
+      const installLocal = Math.max(0, Math.min(1, (smoothP - 0.75) / 0.125));
+      facadeMat.opacity = Math.max(wInstall, wSupport) * 0.96;
+      canopyMat.opacity = Math.max(wInstall, wSupport) * 0.96;
+      glassMat.opacity = Math.max(wInstall * smoothstep(0.45, 0.95, installLocal), wSupport) * 0.52;
+      storefrontWash.intensity = Math.max(wInstall * installLocal, wSupport) * 4.5;
+      cableMat.opacity = wInstall * (1 - smoothstep(0.75, 0.98, installLocal)) * 0.85;
 
-      // Stage 08: After-sales support orbiting telemetry rings
-      supRingMat.opacity = wSupport * 0.72;
-      supRing1.rotation.z = t * 0.55;
-      supRing2.rotation.z = -t * 0.38;
+      const dropY = wInstall * (1 - smoothstep(0.05, 0.82, installLocal)) * 3.8;
+      sign.root.position.y = dropY;
+      cables.forEach((c) => {
+        c.position.y = dropY;
+      });
+
+      // 08: Orbital telemetry rings
+      supMat1.opacity = wSupport * 0.72;
+      supMat2.opacity = wSupport * 0.45;
+      supRingA.rotation.z = t * 0.42;
+      supRingB.rotation.z = -t * 0.3;
+      supRingC.rotation.z = t * 0.22;
 
       renderer.render(scene, camera);
     };
@@ -449,7 +714,6 @@ export function ProcessScene3D({ progress }: ProcessScene3DProps) {
     return () => {
       cancelAnimationFrame(rafId);
       ro.disconnect();
-      io.disconnect();
       wrap.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
@@ -457,40 +721,62 @@ export function ProcessScene3D({ progress }: ProcessScene3DProps) {
       floorGeo.dispose();
       floorMat.dispose();
       gridTex.dispose();
-      scanGeo.dispose();
-      scanMat.dispose();
-      scanHaloGeo.dispose();
-      scanHaloMat.map?.dispose();
-      scanHaloMat.dispose();
-      cncBodyGeo.dispose();
-      cncBitGeo.dispose();
-      cncMat.dispose();
+      dustGeo.dispose();
+      dustMat.dispose();
+      bpSheetGeo.dispose();
+      bpSheetMat.dispose();
+      bpFrameGeo.dispose();
+      bpFrameMat.dispose();
+      stampRingGeo.dispose();
+      stampRingMat.dispose();
+      scanBeamGeo.dispose();
+      scanBeamMat.dispose();
+      scanCurtainGeo.dispose();
+      scanCurtainMat.map?.dispose();
+      scanCurtainMat.dispose();
+      beaconGeo.dispose();
+      beaconMat.dispose();
+      beacons.forEach((b) => (b.material as THREE.Material).dispose());
+      extGuideGeo.dispose();
+      extGuideMat.dispose();
+      sideRailGeo.dispose();
+      bridgeGeo.dispose();
+      steelMat.dispose();
+      accentRailMat.dispose();
+      (spindleBit.material as THREE.Material).dispose();
+      sparkCore.material.map?.dispose();
+      sparkCore.material.dispose();
       spGeo.dispose();
       spMat.dispose();
-      qaRingGeo.dispose();
-      qaRingMat.dispose();
-      crateBoxGeo.dispose();
-      crateEdgeGeo.dispose();
-      crateEdgeMat.dispose();
-      strapGeo.dispose();
+      qaGeos.forEach((g) => g.dispose());
+      qaMats.forEach((m) => m.dispose());
+      crateGeos.forEach((g) => g.dispose());
+      crateMat.dispose();
       strapMat.dispose();
-      wallGeo.dispose();
-      wallMat.dispose();
+      laneGeo.dispose();
+      laneMat.dispose();
+      facadeMat.dispose();
+      canopyMat.dispose();
+      glassMat.dispose();
       cableGeos.forEach((g) => g.dispose());
       cableMat.dispose();
-      (cncBit.material as THREE.Material).dispose();
-      supRing1Geo.dispose();
-      supRing2Geo.dispose();
-      supRingMat.dispose();
+      supMat1.dispose();
+      supMat2.dispose();
+      nodeGeo.dispose();
+      scene.traverse((obj) => {
+        if (obj instanceof THREE.Mesh || obj instanceof THREE.Line || obj instanceof THREE.Points) {
+          obj.geometry?.dispose();
+        }
+      });
       renderer.dispose();
     };
   }, [progress]);
 
   if (fallback) {
     return (
-      <div className="grid aspect-[600/390] w-full place-items-center bg-[var(--plate)] p-8 text-center">
-        <p className="font-mono-tech text-xs tracking-[0.16em] text-[var(--plate-muted)] uppercase">
-          Interactive 3D blueprint preview unavailable in reduced-motion mode.
+      <div className="grid h-full w-full place-items-center bg-[#0c090a] p-8 text-center">
+        <p className="font-mono-tech text-xs tracking-[0.16em] text-white/60 uppercase">
+          Continuous 3D cinema mode disabled under reduced-motion preferences.
         </p>
       </div>
     );
@@ -500,12 +786,9 @@ export function ProcessScene3D({ progress }: ProcessScene3DProps) {
     <div
       ref={wrapRef}
       data-cursor="DRAG 3D"
-      className="relative aspect-[600/390] w-full cursor-grab overflow-hidden bg-[#120e0f] select-none active:cursor-grabbing"
+      className="h-full w-full cursor-grab select-none active:cursor-grabbing"
     >
       <div ref={hostRef} className="h-full w-full" />
-      <span className="font-mono-tech pointer-events-none absolute right-3 bottom-3 bg-black/45 px-2 py-1 text-[0.55rem] tracking-[0.16em] text-white/50 uppercase backdrop-blur-sm">
-        Scroll synced · Drag to orbit
-      </span>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { assetUrl } from '../utils/asset';
+
 export type ShowcaseCategory = 'all' | 'after-dark' | 'facades' | 'retail';
 
 export interface ShowcaseItem {
@@ -170,7 +172,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   // After dark (12)
   {
     id: 'lush',
-    src: '/img/lush.webp',
+    src: assetUrl('img/lush.webp'),
     name: 'LUSH',
     tag: 'Halo-lit 3D letters',
     category: 'after-dark',
@@ -180,7 +182,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'nykaa-luxe',
-    src: '/img/nykaa-luxe.webp',
+    src: assetUrl('img/nykaa-luxe.webp'),
     name: 'Nykaa Luxe',
     tag: 'Illuminated storefront',
     category: 'after-dark',
@@ -190,7 +192,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'integrated',
-    src: '/img/integrated.webp',
+    src: assetUrl('img/integrated.webp'),
     name: 'Integrated 360/365',
     tag: 'Halo-lit panel',
     category: 'after-dark',
@@ -199,7 +201,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'ballantines',
-    src: '/img/ballantines.webp',
+    src: assetUrl('img/ballantines.webp'),
     name: 'Ballantine’s',
     tag: 'Backlit script',
     category: 'after-dark',
@@ -208,7 +210,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'godrej',
-    src: '/img/godrej.webp',
+    src: assetUrl('img/godrej.webp'),
     name: 'Godrej Nature’s Basket',
     tag: 'Illuminated letters',
     category: 'after-dark',
@@ -217,7 +219,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'roadster',
-    src: '/img/roadster.webp',
+    src: assetUrl('img/roadster.webp'),
     name: 'The Roadster Life Co.',
     tag: 'Backlit letters',
     category: 'after-dark',
@@ -226,7 +228,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'trumpet',
-    src: '/img/trumpet.webp',
+    src: assetUrl('img/trumpet.webp'),
     name: 'Trumpet Sky Lounge',
     tag: 'Backlit emblem',
     category: 'after-dark',
@@ -235,7 +237,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'bigbazaar-mr',
-    src: '/img/bigbazaar-mr.webp',
+    src: assetUrl('img/bigbazaar-mr.webp'),
     name: 'Big Bazaar',
     tag: 'RGB lit letters',
     category: 'after-dark',
@@ -244,7 +246,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'neon1969',
-    src: '/img/neon1969.webp',
+    src: assetUrl('img/neon1969.webp'),
     name: '1969',
     tag: 'Outline lit letters',
     category: 'after-dark',
@@ -253,7 +255,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'facts',
-    src: '/img/facts.webp',
+    src: assetUrl('img/facts.webp'),
     name: 'Face the Facts Baby',
     tag: 'Neon',
     category: 'after-dark',
@@ -262,7 +264,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'sleeplate',
-    src: '/img/sleeplate.webp',
+    src: assetUrl('img/sleeplate.webp'),
     name: 'Sleep Late',
     tag: 'Neon',
     category: 'after-dark',
@@ -271,7 +273,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'airlink',
-    src: '/img/airlink.webp',
+    src: assetUrl('img/airlink.webp'),
     name: 'Hotel Airlink',
     tag: 'Halo-lit letters',
     category: 'after-dark',
@@ -282,7 +284,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   // Facades & large format (9)
   {
     id: 'mrdiy',
-    src: '/img/mrdiy.webp',
+    src: assetUrl('img/mrdiy.webp'),
     name: 'MR. D.I.Y.',
     tag: 'ACP facade & 3D letters',
     category: 'facades',
@@ -292,7 +294,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'reliance',
-    src: '/img/reliance.webp',
+    src: assetUrl('img/reliance.webp'),
     name: 'Four Decades of Serving India',
     tag: 'Large-format print',
     category: 'facades',
@@ -302,7 +304,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'nykaa-trend',
-    src: '/img/nykaa-trend.webp',
+    src: assetUrl('img/nykaa-trend.webp'),
     name: 'Nykaa On Trend',
     tag: 'Fluted facade signage',
     category: 'facades',
@@ -311,7 +313,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'bigbazaar',
-    src: '/img/bigbazaar.webp',
+    src: assetUrl('img/bigbazaar.webp'),
     name: 'Big Bazaar',
     tag: 'Facade letters',
     category: 'facades',
@@ -320,7 +322,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'hypercity',
-    src: '/img/hypercity.webp',
+    src: assetUrl('img/hypercity.webp'),
     name: 'Hypercity',
     tag: 'Facade panel',
     category: 'facades',
@@ -329,7 +331,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'palai',
-    src: '/img/palai.webp',
+    src: assetUrl('img/palai.webp'),
     name: 'The Club, Palai Villas',
     tag: 'Wall letters',
     category: 'facades',
@@ -338,7 +340,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'smartworks-rooftop',
-    src: '/img/smartworks-rooftop.webp',
+    src: assetUrl('img/smartworks-rooftop.webp'),
     name: 'Smartworks · Episource',
     tag: 'Rooftop sign',
     category: 'facades',
@@ -347,7 +349,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'brandfactory',
-    src: '/img/brandfactory.webp',
+    src: assetUrl('img/brandfactory.webp'),
     name: 'Brand Factory',
     tag: 'ACP facade',
     category: 'facades',
@@ -356,7 +358,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'smartworks',
-    src: '/img/smartworks.webp',
+    src: assetUrl('img/smartworks.webp'),
     name: 'Smartworks · Episource',
     tag: 'Facade signage',
     category: 'facades',
@@ -367,7 +369,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   // Retail & malls (9)
   {
     id: 'next-storefront',
-    src: '/img/next-storefront.webp',
+    src: assetUrl('img/next-storefront.webp'),
     name: 'NEXT',
     tag: 'Front-lit 3D letters',
     category: 'retail',
@@ -377,7 +379,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'palmonas-fascia',
-    src: '/img/palmonas-fascia.webp',
+    src: assetUrl('img/palmonas-fascia.webp'),
     name: 'PALMONAS',
     tag: 'Illuminated fascia letters',
     category: 'retail',
@@ -387,7 +389,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'mango',
-    src: '/img/mango.webp',
+    src: assetUrl('img/mango.webp'),
     name: 'Mango',
     tag: '3D letters',
     category: 'retail',
@@ -396,7 +398,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'vimal',
-    src: '/img/vimal.webp',
+    src: assetUrl('img/vimal.webp'),
     name: 'Only Vimal',
     tag: 'Dimensional letters',
     category: 'retail',
@@ -405,7 +407,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'lightbox',
-    src: '/img/lightbox.webp',
+    src: assetUrl('img/lightbox.webp'),
     name: 'Wonderchef',
     tag: 'Lightboxes',
     category: 'retail',
@@ -414,7 +416,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'gap',
-    src: '/img/gap.webp',
+    src: assetUrl('img/gap.webp'),
     name: 'GAP',
     tag: 'Backlit logo boxes',
     category: 'retail',
@@ -423,7 +425,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'nautica',
-    src: '/img/nautica.webp',
+    src: assetUrl('img/nautica.webp'),
     name: 'Nautica',
     tag: 'Fascia letters',
     category: 'retail',
@@ -432,7 +434,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'bf-interior',
-    src: '/img/bf-interior.webp',
+    src: assetUrl('img/bf-interior.webp'),
     name: 'Brand Factory',
     tag: 'Opening hoarding',
     category: 'retail',
@@ -441,7 +443,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   },
   {
     id: 'mango-open',
-    src: '/img/mango-open.webp',
+    src: assetUrl('img/mango-open.webp'),
     name: 'Mango',
     tag: 'Opening hoarding',
     category: 'retail',

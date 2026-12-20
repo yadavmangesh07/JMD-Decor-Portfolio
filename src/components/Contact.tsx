@@ -50,8 +50,43 @@ function CopyButton({ value, onCopy }: { value: string; onCopy: (text: string) =
 
 export function Contact({ onCopy, onOpenQuote }: ContactProps) {
   return (
-    <section id="contact" className="bg-[var(--bg-2)] py-[clamp(76px,10vw,148px)]">
-      <div className="wrap">
+    <section id="contact" className="bg-[var(--bg-2)] pb-[clamp(76px,10vw,148px)]">
+      {/* Bold full-bleed kinetic closing banner */}
+      <div
+        onClick={onOpenQuote}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onOpenQuote();
+          }
+        }}
+        data-cursor="QUOTE"
+        aria-label="Open project quote drawer"
+        className="mq-group cursor-pointer overflow-hidden border-y border-white/15 bg-[var(--accent)] py-5 text-white transition-colors hover:bg-[var(--accent-deep)] md:py-7"
+      >
+        <div className="flex w-max mq-track-left will-change-transform" style={{ '--mq-dur': '22s' } as React.CSSProperties}>
+          {[0, 1].map((dup) => (
+            <div key={dup} aria-hidden={dup === 1} className="flex shrink-0 items-center">
+              {[0, 1, 2, 3].map((k) => (
+                <div key={`${dup}-${k}`} className="flex items-center">
+                  <span className="font-display px-6 text-[clamp(2.4rem,6vw,5.2rem)] leading-none font-black uppercase whitespace-nowrap md:px-10">
+                    Ready to light up your brand?
+                  </span>
+                  <span className="h-3 w-3 shrink-0 rotate-45 bg-white" />
+                  <span className="font-mono-tech px-6 text-[0.78rem] font-semibold tracking-[0.22em] text-white/90 uppercase whitespace-nowrap">
+                    Get a quote
+                  </span>
+                  <span className="h-3 w-3 shrink-0 rotate-45 bg-white/70" />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="wrap pt-[clamp(64px,8vw,116px)]">
         <p className="font-mono-tech mb-7 flex items-center gap-3 text-[0.76rem] font-medium tracking-[0.2em] text-[var(--accent)] uppercase">
           <span>/ Contact us</span>
           <span className="h-px flex-1 bg-[var(--line)]" />

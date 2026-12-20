@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useScroll, useTransform } from 'framer-motion';
 import { ClipboardCheck, LayoutGrid, Store, Wrench } from 'lucide-react';
 import { CAPABILITIES, SITE, type CapabilityItem } from '../data/site';
+import { assetUrl } from '../utils/asset';
 import { TiltCard } from './TiltCard';
 
 const ICON_MAP: Record<CapabilityItem['icon'], React.ComponentType<{ className?: string }>> = {
@@ -113,7 +114,7 @@ export function About() {
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--bg-2)]">
               <motion.img
-                src="/img/about.webp"
+                src={assetUrl('img/about.webp')}
                 alt="Red-lit fabricated metal letters on the JMD Décor workshop bench"
                 width={1400}
                 height={1050}
