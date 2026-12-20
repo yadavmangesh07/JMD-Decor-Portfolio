@@ -62,8 +62,6 @@ const BRANDS: BrandEntry[] = [
   {
     name: 'LUSH',
     sector: 'Fresh Cosmetics',
-    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/8/8c/Lush_logo.svg',
-    mono: true,
     showcaseId: 'lush',
   },
   {

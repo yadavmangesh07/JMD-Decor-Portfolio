@@ -17,7 +17,7 @@ interface ProcessJourneyProps {
 }
 
 const STAGE_COUNT = PROCESS_STAGES.length;
-const DWELL_RATIO = 0.68; // 68% calm viewing/animation per station, 32% silky continuous glide to next
+const DWELL_RATIO = 0.78; // 78% calm unhurried viewing/animation per station, 22% smooth glide to next
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /** Build piecewise stops so camera rests smoothly on each station then glides without any blink/break */
@@ -116,12 +116,12 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
     offset: ['start 42%', 'end 62%'],
   });
 
-  // Crisp, snappy spring so scroll feels instantaneous and silky smooth
+  // Calm, weighted spring so animations play unhurriedly and stay silky smooth
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 185,
-    damping: 30,
-    mass: 0.4,
-    restDelta: 0.0005,
+    stiffness: 140,
+    damping: 28,
+    mass: 0.48,
+    restDelta: 0.0004,
   });
 
   const railX = useTransform(smoothProgress, stops, xs);
@@ -190,7 +190,7 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
               className="absolute top-3 bottom-3 left-[13px] w-[2px] origin-top bg-[var(--accent)] will-change-transform sm:left-[15px]"
             />
 
-            <ol className="m-0 flex list-none flex-col gap-5 p-0 lg:gap-14 lg:py-6">
+            <ol className="m-0 flex list-none flex-col gap-5 p-0 lg:gap-20 lg:py-12">
               {PROCESS_STAGES.map((stage, idx) => {
                 const isActive = idx === activeIdx;
                 const isDone = idx < activeIdx;
@@ -199,7 +199,7 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
                   <li
                     key={stage.id}
                     id={`process-step-${stage.id}`}
-                    className="relative flex scroll-mt-32 flex-col justify-center lg:min-h-[52vh]"
+                    className="relative flex scroll-mt-32 flex-col justify-center lg:min-h-[92vh]"
                   >
                     <button
                       type="button"

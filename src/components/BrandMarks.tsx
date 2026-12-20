@@ -77,8 +77,17 @@ export function BrandLogoMark({ name }: { name: string }) {
 
     case 'LUSH':
       return (
-        <svg viewBox="0 0 140 38" className="h-7 w-auto max-w-full" aria-hidden="true">
-          <text x="70" y="28" textAnchor="middle" fill="currentColor" fontFamily="Manrope, Arial, sans-serif" fontWeight="900" fontSize="26" letterSpacing="4">
+        <svg viewBox="0 0 138 42" className="h-9 w-auto max-w-full" aria-hidden="true">
+          <text
+            x="69"
+            y="32"
+            textAnchor="middle"
+            fill="currentColor"
+            fontFamily="'Helvetica Neue', Helvetica, Arial, sans-serif"
+            fontWeight="900"
+            fontSize="35"
+            letterSpacing="2.4"
+          >
             LUSH
           </text>
         </svg>
