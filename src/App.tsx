@@ -2,11 +2,13 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion';
 import { About } from './components/About';
 import { Contact } from './components/Contact';
+import { CustomCursor } from './components/CustomCursor';
 import { DraftingFrame } from './components/DraftingFrame';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { Marquee } from './components/Marquee';
 import { Navbar } from './components/Navbar';
+import { Preloader } from './components/Preloader';
 import { ProcessJourney } from './components/ProcessJourney';
 import { Services } from './components/Services';
 import { Showcase } from './components/Showcase';
@@ -32,9 +34,10 @@ export default function App() {
   } | null>(null);
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [menuLocked, setMenuLocked] = useState(false);
+  const [ready, setReady] = useState(false);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
 
-  const anyOverlayOpen = lightboxState !== null || quoteOpen || menuLocked;
+  const anyOverlayOpen = lightboxState !== null || quoteOpen || menuLocked || !ready;
 
   useEffect(() => {
     if (anyOverlayOpen) {
@@ -67,8 +70,16 @@ export default function App() {
     window.setTimeout(() => lastFocusedRef.current?.focus(), 40);
   }, []);
 
+  const handlePreloaderDone = useCallback(() => {
+    setReady(true);
+  }, []);
+
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
+      <Preloader onComplete={handlePreloaderDone} />
+      <CustomCursor />
+      <div className="grain-overlay" aria-hidden="true" />
+
       <a
         href="#about"
         onClick={(e) => {
@@ -92,7 +103,7 @@ export default function App() {
       />
 
       <main>
-        <Hero onNavigate={scrollTo} onOpenQuote={handleOpenQuote} />
+        <Hero theme={theme} onNavigate={scrollTo} onOpenQuote={handleOpenQuote} />
         <Marquee />
         <About />
         <Services onOpenQuote={handleOpenQuote} />

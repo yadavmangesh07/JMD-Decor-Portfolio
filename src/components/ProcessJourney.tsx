@@ -1,15 +1,14 @@
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   motion,
   useMotionValueEvent,
   useScroll,
   useSpring,
-  useTransform,
-  type MotionValue,
 } from 'framer-motion';
 import { ArrowRight, Check } from 'lucide-react';
 import { PROCESS_STAGES, type ProcessStage } from '../data/process';
 import { STAGE_SCHEMATICS } from './ProcessSchematics';
+import { ProcessScene3D } from './three/ProcessScene3D';
 
 interface ProcessJourneyProps {
   onScrollTo: (target: string | number, extraOffset?: number) => void;
@@ -19,24 +18,8 @@ interface ProcessJourneyProps {
 const STAGE_COUNT = PROCESS_STAGES.length;
 const SCROLL_START_PCT = 0.38;
 const SCROLL_END_PCT = 0.62;
-const DWELL_RATIO = 0.68; // 68% stationary stage build/read, 32% smooth rail glide to next station
+const DWELL_RATIO = 0.68; // 68% stationary stage build/read, 32% smooth transition to next station
 const EASE = [0.22, 1, 0.36, 1] as const;
-
-/** Build piecewise progress stops so camera parks cleanly on each station, then glides continuously to the next */
-function buildCameraCurve(count: number) {
-  const span = 1 / count;
-  const stops: number[] = [];
-  const xs: string[] = [];
-
-  for (let i = 0; i < count; i++) {
-    const start = i * span;
-    const dwellEnd = i === count - 1 ? 1 : start + span * DWELL_RATIO;
-    const pct = `-${(i * (100 / count)).toFixed(4)}%`;
-    stops.push(start, dwellEnd);
-    xs.push(pct, pct);
-  }
-  return { stops, xs };
-}
 
 /** Inline self-scrolling schematic card for mobile / tablet viewports (< lg) */
 function MobileStagePreview({
@@ -75,68 +58,23 @@ function MobileStagePreview({
   );
 }
 
-/** Permanently mounted station panel along the unbroken horizontal blueprint track (zero unmount/blink) */
-function TrackStation({
-  idx,
-  smoothProgress,
-}: {
-  idx: number;
-  smoothProgress: MotionValue<number>;
-}) {
-  const span = 1 / STAGE_COUNT;
-  const start = idx === 0 ? 0 : idx * span - span * 0.16;
-  const end = idx * span + span * DWELL_RATIO;
-  const localProgress = useTransform(smoothProgress, [start, end], [0, 1]);
-  const Schematic = STAGE_SCHEMATICS[idx];
-  const stage = PROCESS_STAGES[idx];
-
-  return (
-    <div
-      className="relative h-full shrink-0"
-      style={{ width: `${100 / STAGE_COUNT}%` }}
-    >
-      <Schematic progress={localProgress} showGrid={false} />
-
-      {/* Subtle architectural divider tick between adjacent blueprint frames */}
-      {idx < STAGE_COUNT - 1 && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-4 right-0 bottom-4 w-px bg-[var(--plate-line)]"
-        >
-          <span className="font-mono-tech absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 bg-[var(--plate)] px-2 text-[0.55rem] tracking-[0.2em] text-white/30 uppercase whitespace-nowrap">
-            {stage.num} → {PROCESS_STAGES[idx + 1].num}
-          </span>
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps) {
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const stagePctRef = useRef<HTMLSpanElement | null>(null);
-
-  const { stops, xs } = useMemo(() => buildCameraCurve(STAGE_COUNT), []);
 
   const { scrollYProgress } = useScroll({
     target: timelineRef,
     offset: [`start ${SCROLL_START_PCT * 100}%`, `end ${SCROLL_END_PCT * 100}%`],
   });
 
-  // Weighted, unhurried hydraulic spring for silky cinema-grade scrolling
+  // Weighted, unhurried hydraulic spring for silky cinema-grade 3D camera scrolling
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 78,
     damping: 24,
     mass: 0.72,
     restDelta: 0.0005,
   });
-
-  const cameraX = useTransform(smoothProgress, stops, xs);
-  const railScale = useTransform(smoothProgress, [0, 1], [0.02, 1]);
-
-  // Continuous background grid parallax creates real physical camera depth
-  const gridParallaxX = useTransform(smoothProgress, [0, 1], ['0px', '-384px']);
 
   useMotionValueEvent(smoothProgress, 'change', (p) => {
     const clamped = Math.min(0.9999, Math.max(0, p));
@@ -195,8 +133,8 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
             </h2>
           </motion.div>
           <p className="max-w-[46ch] text-[0.98rem] text-[var(--fg-2)] lg:justify-self-end lg:text-right">
-            One unbroken blueprint track from brief to ongoing upkeep — scroll slowly to watch the
-            camera dwell on each build step and glide seamlessly into the next.
+            One unbroken 3D fabrication rig from brief to ongoing upkeep — scroll slowly to watch
+            the camera orbit every build layer, or drag the viewport to inspect at any angle.
           </p>
         </div>
 
@@ -366,61 +304,8 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
                 </div>
               </div>
 
-              {/* Single unbroken 8-station horizontal Blueprint World */}
-              <div className="relative aspect-[600/390] w-full overflow-hidden">
-                {/* Parallax drafting grid */}
-                <motion.div
-                  aria-hidden="true"
-                  style={{
-                    backgroundPositionX: gridParallaxX,
-                    backgroundImage:
-                      'linear-gradient(rgba(245,238,238,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(245,238,238,0.06) 1px, transparent 1px), linear-gradient(rgba(245,238,238,0.11) 1px, transparent 1px), linear-gradient(90deg, rgba(245,238,238,0.11) 1px, transparent 1px)',
-                    backgroundSize: '24px 24px, 24px 24px, 96px 96px, 96px 96px',
-                  }}
-                  className="pointer-events-none absolute inset-0"
-                />
-
-                {/* Unbroken horizontal camera strip (ALL 8 stations permanently mounted) */}
-                <motion.div
-                  style={{
-                    width: `${STAGE_COUNT * 100}%`,
-                    x: cameraX,
-                  }}
-                  className="relative flex h-full will-change-transform"
-                >
-                  {PROCESS_STAGES.map((stage, idx) => (
-                    <TrackStation
-                      key={stage.id}
-                      idx={idx}
-                      smoothProgress={smoothProgress}
-                    />
-                  ))}
-
-                  {/* Continuous crimson pipeline conduit spanning all 8 stations */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute right-0 bottom-2 left-0 h-[2px] bg-white/10"
-                  >
-                    <motion.div
-                      style={{
-                        scaleX: railScale,
-                        boxShadow: '0 0 12px var(--glow)',
-                      }}
-                      className="h-full w-full origin-left bg-[var(--accent)] will-change-transform"
-                    />
-                  </div>
-                </motion.div>
-
-                {/* Subtle viewport edge vignettes to frame the rolling blueprint camera */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[var(--plate)] to-transparent"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[var(--plate)] to-transparent"
-                />
-              </div>
+              {/* Unbroken scroll-choreographed 3D WebGL Fabrication Rig */}
+              <ProcessScene3D progress={smoothProgress} />
 
               {/* Console stepper controls + progress bar */}
               <div className="border-t border-[var(--plate-line)] bg-black/25 px-4 py-3">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useScroll, useTransform } from 'framer-motion';
 import { ClipboardCheck, LayoutGrid, Store, Wrench } from 'lucide-react';
 import { CAPABILITIES, SITE, type CapabilityItem } from '../data/site';
+import { TiltCard } from './TiltCard';
 
 const ICON_MAP: Record<CapabilityItem['icon'], React.ComponentType<{ className?: string }>> = {
   grid: LayoutGrid,
@@ -134,30 +135,36 @@ export function About() {
           {CAPABILITIES.map((cap, idx) => {
             const Icon = ICON_MAP[cap.icon];
             return (
-              <motion.article
+              <motion.div
                 key={cap.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.55, delay: idx * 0.07, ease: [0.22, 1, 0.36, 1] }}
-                className="brk group flex h-full flex-col border border-[var(--line)] bg-[var(--surface)] p-6 transition-colors duration-300 hover:border-[var(--accent)]/60"
-                style={{ '--bl': '12px' } as React.CSSProperties}
+                className="h-full"
               >
-                <div className="flex items-center justify-between">
-                  <span className="grid h-11 w-11 place-items-center bg-[var(--bg-2)] text-[var(--accent)] transition-colors duration-300 group-hover:bg-[var(--accent)] group-hover:text-white">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <span className="font-mono-tech text-[0.66rem] tracking-[0.16em] text-[var(--fg-3)]">
-                    0{idx + 1}
-                  </span>
-                </div>
-                <h3 className="font-display mt-5 text-[1.75rem] leading-[1] font-extrabold tracking-[0.01em] uppercase">
-                  {cap.title}
-                </h3>
-                <p className="mt-2.5 text-[0.94rem] leading-relaxed text-[var(--fg-2)]">
-                  {cap.description}
-                </p>
-              </motion.article>
+                <TiltCard maxTilt={5} className="h-full">
+                  <article
+                    className="brk group flex h-full flex-col border border-[var(--line)] bg-[var(--surface)] p-6 transition-colors duration-300 hover:border-[var(--accent)]/60"
+                    style={{ '--bl': '12px' } as React.CSSProperties}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="grid h-11 w-11 place-items-center bg-[var(--bg-2)] text-[var(--accent)] transition-colors duration-300 group-hover:bg-[var(--accent)] group-hover:text-white">
+                        <Icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="font-mono-tech text-[0.66rem] tracking-[0.16em] text-[var(--fg-3)]">
+                        0{idx + 1}
+                      </span>
+                    </div>
+                    <h3 className="font-display mt-5 text-[1.75rem] leading-[1] font-extrabold tracking-[0.01em] uppercase">
+                      {cap.title}
+                    </h3>
+                    <p className="mt-2.5 text-[0.94rem] leading-relaxed text-[var(--fg-2)]">
+                      {cap.description}
+                    </p>
+                  </article>
+                </TiltCard>
+              </motion.div>
             );
           })}
         </div>

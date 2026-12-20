@@ -302,6 +302,50 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  /* ---------- Precision reticle custom cursor ---------- */
+  .custom-cursor-ring {
+    width: 34px;
+    height: 34px;
+    --cs: 1;
+  }
+
+  .custom-cursor-ring.cursor-hover {
+    width: 56px;
+    height: 56px;
+    border-color: var(--accent);
+    background: rgba(217, 20, 30, 0.1);
+  }
+
+  .custom-cursor-ring.cursor-labeled {
+    width: 88px;
+    height: 88px;
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: 0 0 28px var(--glow);
+  }
+
+  /* ---------- Subtle architectural film grain ---------- */
+  .grain-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 64;
+    opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+  }
+
+  :root[data-theme='dark'] .grain-overlay {
+    opacity: 0.048;
+  }
+
+  /* ---------- Ambient subtle hero studio rim glow ---------- */
+  .studio-halo {
+    background:
+      radial-gradient(45% 40% at 72% 45%, var(--glow), transparent 72%),
+      radial-gradient(32% 28% at 18% 82%, rgba(217, 20, 30, 0.14), transparent 76%);
+  }
 }
 
 @keyframes neon-ignite {

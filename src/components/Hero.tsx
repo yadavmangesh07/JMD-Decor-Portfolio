@@ -1,23 +1,29 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { useCallback, useRef } from 'react';
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
 import { SHOWCASE_ITEMS, SITE } from '../data/site';
-import { LaserPlate } from './LaserPlate';
+import { HeroSignageStage } from './three/HeroSignageStage';
 
 interface HeroProps {
+  theme: 'light' | 'dark';
   onNavigate: (id: string) => void;
   onOpenQuote: () => void;
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-export function Hero({ onNavigate, onOpenQuote }: HeroProps) {
+export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
   const heroRef = useRef<HTMLElement | null>(null);
+  const scrollPRef = useRef(0);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const plateY = useTransform(scrollYProgress, [0, 1], [0, -48]);
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    scrollPRef.current = v;
+  });
+  const getScrollProgress = useCallback(() => scrollPRef.current, []);
+  const plateY = useTransform(scrollYProgress, [0, 1], [0, -52]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse' || !heroRef.current) return;
@@ -126,6 +132,7 @@ export function Hero({ onNavigate, onOpenQuote }: HeroProps) {
               <button
                 type="button"
                 onClick={onOpenQuote}
+                data-cursor="QUOTE"
                 className="font-mono-tech btn-chamfer group inline-flex cursor-pointer items-center gap-2.5 bg-[var(--accent)] px-6 py-3.5 text-[0.76rem] font-medium tracking-[0.14em] text-white uppercase shadow-[0_14px_34px_-12px_var(--glow)]"
               >
                 <span>Start a project</span>
@@ -133,6 +140,7 @@ export function Hero({ onNavigate, onOpenQuote }: HeroProps) {
               </button>
               <a
                 href="#showcase"
+                data-cursor="WORK"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate('showcase');
@@ -170,15 +178,15 @@ export function Hero({ onNavigate, onOpenQuote }: HeroProps) {
             </motion.div>
           </div>
 
-          {/* Interactive Laser Plate */}
+          {/* Interactive 3D Signage Studio */}
           <motion.div
             style={{ y: plateY }}
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.9, delay: 0.25, ease: EASE }}
+            initial={{ opacity: 0, scale: 0.95, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.95, delay: 0.25, ease: EASE }}
             className="mx-auto w-full max-w-[580px] lg:mx-0 lg:max-w-none"
           >
-            <LaserPlate />
+            <HeroSignageStage theme={theme} scrollProgress={getScrollProgress} />
             <div className="font-mono-tech mt-4 flex items-center justify-between px-1 text-[0.68rem] tracking-[0.14em] text-[var(--fg-2)] uppercase">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
