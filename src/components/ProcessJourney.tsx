@@ -1,6 +1,5 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
-  AnimatePresence,
   motion,
   useMotionValueEvent,
   useScroll,
@@ -18,7 +17,24 @@ interface ProcessJourneyProps {
 }
 
 const STAGE_COUNT = PROCESS_STAGES.length;
+const DWELL_RATIO = 0.68; // 68% calm viewing/animation per station, 32% silky continuous glide to next
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+/** Build piecewise stops so camera rests smoothly on each station then glides without any blink/break */
+function buildRailCurve(count: number) {
+  const span = 1 / count;
+  const stops: number[] = [];
+  const xs: string[] = [];
+
+  for (let i = 0; i < count; i++) {
+    const start = i * span;
+    const dwellEnd = i === count - 1 ? 1 : start + span * DWELL_RATIO;
+    const pct = `-${(i * (100 / count)).toFixed(4)}%`;
+    stops.push(start, dwellEnd);
+    xs.push(pct, pct);
+  }
+  return { stops, xs };
+}
 
 /** Inline scroll-linked visual preview for mobile / tablet viewports (< lg) */
 function MobileStagePreview({ stage, idx }: { stage: ProcessStage; idx: number }) {
@@ -51,33 +67,40 @@ function MobileStagePreview({ stage, idx }: { stage: ProcessStage; idx: number }
   );
 }
 
-/** Active desktop scene driven cleanly by its normalized slice of overall scroll */
-function ActiveDesktopScene({
-  activeIdx,
+/** Permanently mounted station panel along the unbroken horizontal rail (zero unmount/blink!) */
+function RailStation({
+  idx,
   smoothProgress,
 }: {
-  activeIdx: number;
+  idx: number;
   smoothProgress: MotionValue<number>;
 }) {
   const span = 1 / STAGE_COUNT;
-  const start = activeIdx * span;
-  const end = Math.min(1, start + span * 0.92);
+  const start = idx === 0 ? 0 : idx * span - span * 0.14;
+  const end = idx * span + span * DWELL_RATIO;
   const localProgress = useTransform(smoothProgress, [start, end], [0, 1]);
-  const Scene = PROCESS_STORY_SCENES[activeIdx];
+  const Scene = PROCESS_STORY_SCENES[idx];
+  const stage = PROCESS_STAGES[idx];
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={activeIdx}
-        initial={{ opacity: 0, y: 12, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: -10, scale: 0.985 }}
-        transition={{ duration: 0.28, ease: EASE }}
-        className="h-full w-full"
-      >
-        <Scene progress={localProgress} />
-      </motion.div>
-    </AnimatePresence>
+    <div
+      className="relative h-full shrink-0"
+      style={{ width: `${100 / STAGE_COUNT}%` }}
+    >
+      <Scene progress={localProgress} />
+
+      {/* Subtle architectural divider tick connecting adjacent stages along the assembly line */}
+      {idx < STAGE_COUNT - 1 && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-5 right-0 bottom-5 w-px bg-white/10"
+        >
+          <span className="font-mono-tech absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rotate-90 bg-[#141011] px-2 text-[0.52rem] tracking-[0.2em] text-white/35 uppercase whitespace-nowrap">
+            {stage.num} → {PROCESS_STAGES[idx + 1].num}
+          </span>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -86,18 +109,23 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
   const [activeIdx, setActiveIdx] = useState(0);
   const pctRef = useRef<HTMLSpanElement | null>(null);
 
+  const { stops, xs } = useMemo(() => buildRailCurve(STAGE_COUNT), []);
+
   const { scrollYProgress } = useScroll({
     target: timelineRef,
     offset: ['start 42%', 'end 62%'],
   });
 
-  // Crisp, snappy spring so scroll feels instantaneous and silky smooth (zero gummy lag)
+  // Crisp, snappy spring so scroll feels instantaneous and silky smooth
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 32,
-    mass: 0.32,
-    restDelta: 0.001,
+    stiffness: 185,
+    damping: 30,
+    mass: 0.4,
+    restDelta: 0.0005,
   });
+
+  const railX = useTransform(smoothProgress, stops, xs);
+  const gridParallaxX = useTransform(smoothProgress, [0, 1], ['0px', '-448px']);
 
   useMotionValueEvent(smoothProgress, 'change', (p) => {
     const clamped = Math.min(0.9999, Math.max(0, p));
@@ -105,7 +133,8 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
     setActiveIdx((prev) => (prev === idx ? prev : idx));
 
     if (pctRef.current) {
-      const local = (clamped - idx / STAGE_COUNT) * STAGE_COUNT;
+      const span = 1 / STAGE_COUNT;
+      const local = (clamped - idx * span) / (span * DWELL_RATIO);
       const pct = Math.min(100, Math.max(0, Math.round(local * 100)));
       const txt = `${pct}%`;
       if (pctRef.current.textContent !== txt) pctRef.current.textContent = txt;
@@ -117,7 +146,6 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
     onScrollTo(`process-step-${PROCESS_STAGES[idx].id}`, 28);
   };
 
-  const activeStage = PROCESS_STAGES[activeIdx] ?? PROCESS_STAGES[0];
   const totalLabel = String(STAGE_COUNT).padStart(2, '0');
 
   return (
@@ -140,12 +168,12 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
             </h2>
           </motion.div>
           <p className="max-w-[46ch] text-[0.98rem] text-[var(--fg-2)] lg:justify-self-end lg:text-right">
-            Scroll through every stage — watch an interactive live demonstration of how your sign
-            moves from brief to survey, exploded build, CNC, QA, delivery, install, and care.
+            One unbroken production track — scroll smoothly as the camera glides seamlessly from
+            brief to survey, exploded build, CNC, QA, van dispatch, install, and care.
           </p>
         </div>
 
-        {/* Ultra-Smooth Split-Screen Story Timeline + Interactive Stage Console */}
+        {/* Split-Screen Story Timeline + Unbroken Horizontal Rail Console */}
         <div
           ref={timelineRef}
           className="mt-12 grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-12"
@@ -162,7 +190,7 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
               className="absolute top-3 bottom-3 left-[13px] w-[2px] origin-top bg-[var(--accent)] will-change-transform sm:left-[15px]"
             />
 
-            <ol className="m-0 flex list-none flex-col gap-5 p-0 lg:gap-12 lg:py-4">
+            <ol className="m-0 flex list-none flex-col gap-5 p-0 lg:gap-14 lg:py-6">
               {PROCESS_STAGES.map((stage, idx) => {
                 const isActive = idx === activeIdx;
                 const isDone = idx < activeIdx;
@@ -171,7 +199,7 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
                   <li
                     key={stage.id}
                     id={`process-step-${stage.id}`}
-                    className="relative flex scroll-mt-32 flex-col justify-center lg:min-h-[44vh]"
+                    className="relative flex scroll-mt-32 flex-col justify-center lg:min-h-[52vh]"
                   >
                     <button
                       type="button"
@@ -248,40 +276,105 @@ export function ProcessJourney({ onScrollTo, onOpenQuote }: ProcessJourneyProps)
             </ol>
           </div>
 
-          {/* Right: Sticky High-FPS Story Stage Console */}
+          {/* Right: Sticky Unbroken 8-Station Horizontal Filmstrip Console */}
           <aside
-            aria-label="Live interactive stage demonstration"
+            aria-label="Continuous 8-stage production demonstration"
             className="hidden lg:sticky lg:top-28 lg:block"
           >
             <div
               className="brk overflow-hidden border border-[var(--plate-line)] bg-[#141011] text-[#f5eeee] shadow-2xl"
               style={{ '--bl': '22px' } as React.CSSProperties}
             >
-              {/* Header */}
+              {/* Mechanical rolling odometer console header (zero unmount blink) */}
               <div className="flex items-center justify-between gap-4 border-b border-white/10 bg-black/35 px-5 py-3">
-                <div className="flex items-center gap-2.5 font-mono-tech text-[0.68rem] tracking-[0.16em] uppercase">
-                  <span className="h-2 w-2 rounded-full bg-[var(--accent)]" />
-                  <span className="font-semibold text-[#ff5a62]">
-                    {activeStage.num} / {totalLabel}
-                  </span>
-                  <span className="text-white/30">·</span>
-                  <span className="text-white">{activeStage.title}</span>
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent)]" />
+                  <div className="h-5 overflow-hidden">
+                    <motion.div
+                      animate={{ y: -activeIdx * 20 }}
+                      transition={{ duration: 0.42, ease: EASE }}
+                    >
+                      {PROCESS_STAGES.map((st) => (
+                        <div
+                          key={st.id}
+                          className="font-mono-tech flex h-5 items-center gap-2 text-[0.68rem] tracking-[0.16em] uppercase whitespace-nowrap"
+                        >
+                          <span className="font-semibold text-[#ff5a62]">
+                            {st.num} / {totalLabel}
+                          </span>
+                          <span className="text-white/30">·</span>
+                          <span className="text-white">{st.title}</span>
+                        </div>
+                      ))}
+                    </motion.div>
+                  </div>
                 </div>
-                <span ref={pctRef} className="font-mono-tech text-[0.64rem] text-[#ff5a62] tabular-nums">
-                  0%
-                </span>
+                <div className="flex shrink-0 items-center gap-3 font-mono-tech text-[0.6rem] tracking-[0.14em] text-white/55 uppercase">
+                  <div className="h-5 overflow-hidden">
+                    <motion.div
+                      animate={{ y: -activeIdx * 20 }}
+                      transition={{ duration: 0.42, ease: EASE }}
+                    >
+                      {PROCESS_STAGES.map((st) => (
+                        <div key={st.id} className="flex h-5 items-center justify-end whitespace-nowrap">
+                          {st.badge}
+                        </div>
+                      ))}
+                    </motion.div>
+                  </div>
+                  <span ref={pctRef} className="w-8 text-right text-[#ff5a62] tabular-nums">
+                    0%
+                  </span>
+                </div>
               </div>
 
-              {/* Crystal-clear Animated Story Stage */}
-              <div
-                className="relative aspect-[600/395] w-full overflow-hidden"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
-                  backgroundSize: '28px 28px',
-                }}
-              >
-                <ActiveDesktopScene activeIdx={activeIdx} smoothProgress={smoothProgress} />
+              {/* Unbroken horizontal camera strip (ALL 8 stations permanently mounted — ZERO blink!) */}
+              <div className="relative aspect-[600/395] w-full overflow-hidden">
+                {/* Continuous parallax blueprint grid backdrop */}
+                <motion.div
+                  aria-hidden="true"
+                  style={{
+                    backgroundPositionX: gridParallaxX,
+                    backgroundImage:
+                      'linear-gradient(rgba(255,255,255,0.038) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.038) 1px, transparent 1px), linear-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.08) 1px, transparent 1px)',
+                    backgroundSize: '28px 28px, 28px 28px, 112px 112px, 112px 112px',
+                  }}
+                  className="pointer-events-none absolute inset-0"
+                />
+
+                {/* Smooth gliding horizontal assembly track */}
+                <motion.div
+                  style={{
+                    width: `${STAGE_COUNT * 100}%`,
+                    x: railX,
+                  }}
+                  className="relative flex h-full will-change-transform"
+                >
+                  {PROCESS_STAGES.map((stage, idx) => (
+                    <RailStation key={stage.id} idx={idx} smoothProgress={smoothProgress} />
+                  ))}
+
+                  {/* Continuous crimson pipeline conduit spanning all 8 stations */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-0 bottom-2 left-0 h-[2px] bg-white/10"
+                  >
+                    <motion.div
+                      style={{ scaleX: smoothProgress }}
+                      className="h-full w-full origin-left bg-[var(--accent)] will-change-transform"
+                    />
+                  </div>
+                </motion.div>
+
+                {/* Subtle edge vignettes framing the rolling viewport */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-[#141011] to-transparent"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[#141011] to-transparent"
+                />
               </div>
 
               {/* Bottom Stage Stepper Controls */}

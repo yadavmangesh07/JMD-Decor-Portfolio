@@ -330,19 +330,6 @@
     display: none;
   }
 
-  /* ---------- Black-outlined industrial stencil banner text ---------- */
-  .banner-stencil-text {
-    color: #fff;
-    -webkit-text-stroke: 2.5px #110d0e;
-    paint-order: stroke fill;
-    text-shadow: 3px 3px 0 #110d0e;
-  }
-
-  .banner-stencil-outline {
-    color: transparent;
-    -webkit-text-stroke: 2px #110d0e;
-  }
-
   /* ---------- Ambient subtle hero studio rim glow ---------- */
   .studio-halo {
     background:

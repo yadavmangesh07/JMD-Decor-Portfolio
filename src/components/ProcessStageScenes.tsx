@@ -378,52 +378,108 @@ function QaScene({ progress }: SceneProps) {
   );
 }
 
-/** 06 · Packing & Delivery — Crated sign strapped shut + Workshop-to-Site route progress */
+/** 06 · Packing & Delivery — Crated sign strapped shut + scroll-driven JMD delivery van */
 function DeliveryScene({ progress }: SceneProps) {
-  const strapScale = useTransform(progress, [0.05, 0.42], [0, 1]);
-  const truckLeft = useTransform(progress, [0.28, 0.94], ['4%', '88%']);
+  const strapScale = useTransform(progress, [0.04, 0.36], [0, 1]);
+  const vanLeft = useTransform(progress, [0.18, 0.94], ['2%', '74%']);
+  const roadFill = useTransform(progress, [0.18, 0.94], ['6%', '88%']);
+  const wheelRotate = useTransform(progress, [0.18, 0.94], [0, 720]);
 
   return (
     <div className="relative flex h-full w-full items-center justify-center p-6 sm:p-10">
       <div className="w-full max-w-[460px]">
         {/* Wooden protective crate housing */}
-        <div className="relative mx-auto flex h-[170px] w-full max-w-[340px] items-center justify-center border-[3px] border-[#b79065] bg-[#2a2119] shadow-2xl">
-          {/* Crate diagonal brace */}
-          <div className="pointer-events-none absolute inset-0 border-[10px] border-[#8b6844]/55" />
+        <div className="relative mx-auto flex h-[132px] w-full max-w-[290px] items-center justify-center border-[3px] border-[#b79065] bg-[#2a2119] shadow-2xl">
+          <div className="pointer-events-none absolute inset-0 border-[9px] border-[#8b6844]/55" />
           <div className="text-center">
-            <span className="font-display text-4xl font-black tracking-[0.16em] text-white/80">
+            <span className="font-display text-3xl font-black tracking-[0.16em] text-white/85">
               JMD
             </span>
-            <p className="font-mono-tech mt-1 text-[0.52rem] tracking-[0.2em] text-[#e5be91] uppercase">
+            <p className="font-mono-tech mt-0.5 text-[0.5rem] tracking-[0.2em] text-[#e5be91] uppercase">
               Foam-Wrapped · Fragile ↑
             </p>
           </div>
-          {/* Crimson cinching straps */}
           <motion.span
             style={{ scaleY: strapScale }}
-            className="absolute inset-y-0 left-[24%] w-3 origin-top bg-[var(--accent)]"
+            className="absolute inset-y-0 left-[24%] w-2.5 origin-top bg-[var(--accent)]"
           />
           <motion.span
             style={{ scaleY: strapScale }}
-            className="absolute inset-y-0 right-[24%] w-3 origin-bottom bg-[var(--accent)]"
+            className="absolute inset-y-0 right-[24%] w-2.5 origin-bottom bg-[var(--accent)]"
           />
         </div>
 
-        {/* Transit Route Tracker */}
-        <div className="mt-8">
-          <div className="relative h-[3px] w-full bg-white/15">
+        {/* Scroll-driven JMD Delivery Van gliding along highway track */}
+        <div className="relative mt-11 pt-7">
+          <motion.div
+            style={{ left: vanLeft }}
+            className="pointer-events-none absolute top-[-18px] w-[108px] will-change-transform"
+          >
+            <svg viewBox="0 0 120 62" className="h-auto w-full overflow-visible" aria-hidden="true">
+              {/* Soft warm headlight beam */}
+              <polygon points="110,33 142,24 142,46 110,42" fill="rgba(255,232,168,0.22)" />
+              {/* Cargo body */}
+              <rect x="6" y="10" width="72" height="36" rx="2" fill="#231c1e" stroke="#f5eeee" strokeWidth="1.6" strokeOpacity="0.85" />
+              <rect x="6" y="34" width="72" height="5" fill="#d9141e" />
+              {/* JMD livery on cargo side */}
+              <text
+                x="42"
+                y="29"
+                textAnchor="middle"
+                fill="#ffffff"
+                fontFamily="Big Shoulders Display, sans-serif"
+                fontWeight="900"
+                fontSize="16"
+                letterSpacing="1.6"
+              >
+                JMD
+              </text>
+              {/* Van cab */}
+              <path d="M78 18 H96 L110 30 V46 H78 Z" fill="#2f2628" stroke="#f5eeee" strokeWidth="1.6" strokeOpacity="0.85" strokeLinejoin="round" />
+              {/* Windshield */}
+              <path d="M82 22 H94 L104 31 H82 Z" fill="#637b92" fillOpacity="0.72" />
+              {/* Headlight & taillight */}
+              <rect x="107" y="34" width="4" height="5" rx="1" fill="#ffe6a3" />
+              <rect x="4" y="34" width="3" height="6" rx="1" fill="#ff3a45" />
+              {/* Front & rear bumpers */}
+              <rect x="3" y="44" width="110" height="3" rx="1" fill="#463d40" />
+              {/* Rear wheel */}
+              <g transform="translate(28 47)">
+                <circle r="9.5" fill="#0f0c0d" stroke="#d9d2d3" strokeWidth="2" />
+                <motion.g style={{ rotate: wheelRotate }}>
+                  <line x1="-5" y1="0" x2="5" y2="0" stroke="#ff5a62" strokeWidth="1.8" />
+                  <line x1="0" y1="-5" x2="0" y2="5" stroke="#ff5a62" strokeWidth="1.8" />
+                </motion.g>
+                <circle r="2.2" fill="#f5eeee" />
+              </g>
+              {/* Front wheel */}
+              <g transform="translate(92 47)">
+                <circle r="9.5" fill="#0f0c0d" stroke="#d9d2d3" strokeWidth="2" />
+                <motion.g style={{ rotate: wheelRotate }}>
+                  <line x1="-5" y1="0" x2="5" y2="0" stroke="#ff5a62" strokeWidth="1.8" />
+                  <line x1="0" y1="-5" x2="0" y2="5" stroke="#ff5a62" strokeWidth="1.8" />
+                </motion.g>
+                <circle r="2.2" fill="#f5eeee" />
+              </g>
+            </svg>
+          </motion.div>
+
+          {/* Road surface & dashed highway center line */}
+          <div className="relative h-[5px] w-full overflow-hidden bg-white/15">
             <motion.div
-              style={{ width: truckLeft }}
+              style={{ width: roadFill }}
               className="h-full bg-[var(--accent)]"
             />
-            <motion.div
-              style={{ left: truckLeft }}
-              className="absolute -top-3.5 -translate-x-1/2 rounded-full border-2 border-white bg-[var(--accent)] px-2.5 py-0.5 font-mono-tech text-[0.52rem] font-bold text-white uppercase shadow-[0_0_12px_var(--glow)]"
-            >
-              TRANSIT
-            </motion.div>
           </div>
-          <div className="mt-3 flex items-center justify-between font-mono-tech text-[0.56rem] tracking-[0.15em] text-white/60 uppercase">
+          <div
+            aria-hidden="true"
+            className="mt-1 h-[2px] w-full opacity-35"
+            style={{
+              backgroundImage: 'repeating-linear-gradient(90deg, #fff 0 12px, transparent 12px 24px)',
+            }}
+          />
+
+          <div className="mt-2.5 flex items-center justify-between font-mono-tech text-[0.56rem] tracking-[0.15em] text-white/60 uppercase">
             <span>Goregaon Workshop</span>
             <span>Client Site Drop</span>
           </div>

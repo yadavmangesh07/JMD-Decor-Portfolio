@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { SHOWCASE_ITEMS, type ShowcaseItem } from '../data/site';
+import { BrandLogoMark } from './BrandMarks';
 
 interface BrandEntry {
   name: string;
@@ -63,11 +64,11 @@ export function Clients({ onSelectItem }: ClientsProps) {
           </motion.div>
           <p className="max-w-[46ch] text-[0.98rem] text-[var(--fg-2)] lg:justify-self-end lg:text-right">
             Trusted by leading retail chains, luxury houses, corporate workspaces, and hospitality
-            venues across Mumbai &amp; India. Tap any brand to inspect its installation.
+            venues across Mumbai &amp; India. Tap any brand to view its completed signage.
           </p>
         </div>
 
-        {/* Architectural Framed Brand Plaque Grid */}
+        {/* Architectural Framed Brand Plaque Grid with Logos + Clear Names */}
         <div className="mt-12 grid grid-cols-2 border-t border-l border-[var(--line-strong)] sm:grid-cols-3 lg:grid-cols-4">
           {BRANDS.map((brand, idx) => {
             const match = brand.showcaseId
@@ -85,25 +86,31 @@ export function Clients({ onSelectItem }: ClientsProps) {
                 viewport={{ once: true, amount: 0.1 }}
                 transition={{ duration: 0.4, delay: (idx % 4) * 0.04, ease: [0.22, 1, 0.36, 1] }}
                 data-cursor={match ? 'VIEW' : undefined}
-                className="group relative flex min-h-[126px] cursor-pointer flex-col justify-between border-r border-b border-[var(--line-strong)] bg-[var(--surface)] p-5 text-left transition-colors duration-250 hover:bg-[var(--plate)] hover:text-[#f5eeee] disabled:cursor-default sm:min-h-[144px] sm:p-6"
+                className="group relative flex min-h-[160px] cursor-pointer flex-col justify-between border-r border-b border-[var(--line-strong)] bg-[var(--surface)] p-5 text-left transition-colors duration-250 hover:bg-[var(--plate)] hover:text-[#f5eeee] disabled:cursor-default sm:min-h-[178px] sm:p-6"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-mono-tech text-[0.6rem] tracking-[0.14em] text-[var(--fg-3)] uppercase transition-colors group-hover:text-white/55">
+                  <span className="font-mono-tech text-[0.58rem] tracking-[0.14em] text-[var(--fg-3)] uppercase transition-colors group-hover:text-white/55">
                     {String(idx + 1).padStart(2, '0')} · {brand.sector}
                   </span>
                   {match && (
                     <ArrowUpRight
-                      className="h-4 w-4 shrink-0 text-[var(--accent)] opacity-60 transition-all duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
+                      className="h-4 w-4 shrink-0 text-[var(--accent)] opacity-55 transition-all duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
                       aria-hidden="true"
                     />
                   )}
                 </div>
 
-                <div className="mt-4">
-                  <p className="font-display text-[clamp(1.65rem,2.6vw,2.35rem)] leading-[0.95] font-black tracking-[0.01em] uppercase transition-colors">
+                {/* Crisp Brand Logo Mark */}
+                <div className="my-3 flex min-h-[44px] items-center justify-center rounded-sm bg-[var(--bg-2)]/65 px-3 py-2 transition-colors group-hover:bg-white/10">
+                  <BrandLogoMark name={brand.name} />
+                </div>
+
+                {/* Always-visible Brand Name */}
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-display text-[1.22rem] leading-none font-bold tracking-[0.02em] uppercase">
                     {brand.name}
                   </p>
-                  <span className="mt-2 block h-[2px] w-6 bg-[var(--accent)] transition-all duration-300 group-hover:w-12" />
+                  <span className="h-[2px] w-4 shrink-0 bg-[var(--accent)] transition-all duration-300 group-hover:w-8" />
                 </div>
               </motion.button>
             );
