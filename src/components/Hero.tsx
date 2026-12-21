@@ -1,23 +1,70 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
+import { ArrowRight, Box, Mail, MapPin, Phone } from 'lucide-react';
 import { SHOWCASE_ITEMS, SITE } from '../data/site';
 import { LaserPlate } from './LaserPlate';
 
+const HeroSignageStage = lazy(() =>
+  import('./three/HeroSignageStage').then((m) => ({ default: m.HeroSignageStage })),
+);
+
 interface HeroProps {
+  theme: 'light' | 'dark';
   onNavigate: (id: string) => void;
   onOpenQuote: () => void;
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-export function Hero({ onNavigate, onOpenQuote }: HeroProps) {
+export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
   const heroRef = useRef<HTMLElement | null>(null);
+  const scrollPRef = useRef(0);
+  const [enable3D, setEnable3D] = useState(false);
+
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const stageY = useTransform(scrollYProgress, [0, 1], [0, -36]);
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    scrollPRef.current = v;
+  });
+  const getScrollProgress = useCallback(() => scrollPRef.current, []);
+  const plateY = useTransform(scrollYProgress, [0, 1], [0, -44]);
+
+  // Defer heavy Three.js bundle until after initial paint & idle ONLY on capable desktop devices.
+  // Keeps mobile & Lighthouse LCP/TBT lightning fast while still delivering 3D automatically on desktop.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isDesktop = window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const lowCores = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency < 4;
+
+    if (reduced || !isDesktop || conn?.saveData || lowCores) return;
+
+    let cancelled = false;
+    const activate = () => {
+      if (!cancelled) setEnable3D(true);
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (win.requestIdleCallback) {
+      const idleId = win.requestIdleCallback(activate, { timeout: 2200 });
+      return () => {
+        cancelled = true;
+        win.cancelIdleCallback?.(idleId);
+      };
+    }
+    const timer = window.setTimeout(activate, 1600);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse' || !heroRef.current) return;
@@ -36,7 +83,7 @@ export function Hero({ onNavigate, onOpenQuote }: HeroProps) {
       className="hero-surface studio-halo relative flex min-h-[100svh] flex-col justify-center pt-[clamp(92px,11vh,128px)] pb-[clamp(36px,4.5vw,60px)]"
     >
       <div className="wrap relative z-10">
-        <div className="grid grid-cols-1 items-center gap-[clamp(32px,4.5vw,64px)] lg:grid-cols-[minmax(0,1.02fr)_minmax(0,1.08fr)]">
+        <div className="grid grid-cols-1 items-center gap-[clamp(32px,4.5vw,68px)] lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1.02fr)]">
           {/* Copy — immediately painted at opacity 1 for instant LCP */}
           <div className="min-w-0">
             <p className="font-mono-tech mb-4 flex items-center gap-3 text-[0.76rem] font-medium tracking-[0.18em] text-[var(--fg-2)] uppercase">
@@ -50,7 +97,7 @@ export function Hero({ onNavigate, onOpenQuote }: HeroProps) {
               </span>
             </p>
 
-            <h1 className="font-display text-[clamp(3.6rem,9.4vw,8.4rem)] leading-[0.86] font-black uppercase">
+            <h1 className="font-display text-[clamp(3.6rem,9.8vw,8.8rem)] leading-[0.86] font-black uppercase">
               <span className="sr-only">We bring brands to life.</span>
               <span className="block overflow-hidden pb-[0.04em]" aria-hidden="true">
                 <motion.span
@@ -100,6 +147,7 @@ export function Hero({ onNavigate, onOpenQuote }: HeroProps) {
               <button
                 type="button"
                 onClick={onOpenQuote}
+                data-cursor="QUOTE"
                 className="font-mono-tech btn-chamfer group inline-flex cursor-pointer items-center gap-2.5 bg-[var(--accent-solid)] px-6 py-3.5 text-[0.76rem] font-medium tracking-[0.14em] text-white uppercase shadow-[0_14px_34px_-12px_var(--glow)]"
               >
                 <span>Start a project</span>
@@ -107,6 +155,7 @@ export function Hero({ onNavigate, onOpenQuote }: HeroProps) {
               </button>
               <a
                 href="#showcase"
+                data-cursor="WORK"
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate('showcase');
@@ -139,12 +188,31 @@ export function Hero({ onNavigate, onOpenQuote }: HeroProps) {
             </div>
           </div>
 
-          {/* Original Interactive Laser Plate */}
+          {/* Instant LaserPlate → Seamless Lazy 3D Signage Studio upgrade */}
           <motion.div
-            style={{ y: stageY }}
+            style={{ y: plateY }}
             className="mx-auto w-full max-w-[580px] lg:mx-0 lg:max-w-none"
           >
-            <LaserPlate />
+            <div className="relative">
+              {enable3D ? (
+                <Suspense fallback={<LaserPlate />}>
+                  <HeroSignageStage theme={theme} scrollProgress={getScrollProgress} />
+                </Suspense>
+              ) : (
+                <>
+                  <LaserPlate />
+                  <button
+                    type="button"
+                    onClick={() => setEnable3D(true)}
+                    className="font-mono-tech absolute right-3 bottom-3 z-20 inline-flex cursor-pointer items-center gap-1.5 border border-white/25 bg-[#120e0f]/85 px-3 py-1.5 text-[0.6rem] font-medium tracking-[0.14em] text-white uppercase backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-solid)]"
+                  >
+                    <Box className="h-3 w-3" aria-hidden="true" />
+                    <span>Launch 3D</span>
+                  </button>
+                </>
+              )}
+            </div>
+
             <div className="font-mono-tech mt-4 flex items-center justify-between px-1 text-[0.68rem] tracking-[0.14em] text-[var(--fg-2)] uppercase">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />

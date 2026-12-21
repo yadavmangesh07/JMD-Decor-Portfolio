@@ -354,17 +354,11 @@
     opacity: 1;
   }
 
-  /* ---------- Ambient subtle hero gallery rim light ---------- */
+  /* ---------- Ambient subtle hero studio rim glow ---------- */
   .studio-halo {
     background:
-      radial-gradient(48% 42% at 72% 46%, rgba(198, 16, 25, 0.08), transparent 74%),
-      radial-gradient(30% 26% at 16% 84%, rgba(198, 16, 25, 0.05), transparent 78%);
-  }
-
-  :root[data-theme='dark'] .studio-halo {
-    background:
-      radial-gradient(48% 42% at 72% 46%, rgba(255, 58, 69, 0.12), transparent 74%),
-      radial-gradient(30% 26% at 16% 84%, rgba(255, 58, 69, 0.06), transparent 78%);
+      radial-gradient(45% 40% at 72% 45%, var(--glow), transparent 72%),
+      radial-gradient(32% 28% at 18% 82%, rgba(217, 20, 30, 0.14), transparent 76%);
   }
 }
 
