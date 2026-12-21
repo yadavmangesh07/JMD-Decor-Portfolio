@@ -14,9 +14,9 @@ Portfolio website for **JMD Décor** (Goregaon (W), Mumbai) — turnkey architec
 
 ## Key Features
 
-- **Interactive Laser-Cut Hero Plate** (`src/components/Hero.tsx`, `src/components/LaserPlate.tsx`)
-  - Restores the original JMD Décor ACP sign plate animation with exact official `JMD` vector artwork, live SVG laser-cut trace, canvas sparks, and click/Enter replay.
-  - Zero WebGL overhead — instant LCP, DPR capped at `1.5`, deferred animation start (`350ms`), and automatic off-screen pausing.
+- **3D Interactive Laser-Cut Hero Plate** (`src/components/Hero.tsx`, `src/components/LaserPlate.tsx`)
+  - Original JMD Décor ACP sign plate upgraded with true hardware-accelerated CSS 3D perspective depth: live pointer tilt, drag-to-orbit (`±34°`), dynamic specular glass sheen, and 4 physically separated `translateZ` layers (`01 ACP Base Plate`, `02 Frame & Studs`, `03 Laser Path` with live sparks, `04 JMD Acrylic Face`).
+  - Minimal under-plate controls (`Explode 3D layers`, `Replay laser`) keep the artwork clean with zero WebGL overhead, DPR capped at `1.5`, deferred animation start (`350ms`), and off-screen pausing.
 - **Kinetic Velocity Marquee & Drafting Frame** (`src/components/Marquee.tsx`, `src/components/DraftingFrame.tsx`, `src/components/CustomCursor.tsx`)
   - Scroll-velocity kinetic skew on marquee tracks, live perimeter progress frame with section telemetry, and a desktop-only precision reticle cursor that sleeps when idle.
 - **About & Tilt Capabilities** (`src/components/About.tsx`, `src/components/TiltCard.tsx`)
@@ -62,7 +62,7 @@ src/
 │   ├── Footer.tsx                # Footer & back-to-top
 │   ├── Hero.tsx                  # Instant LCP hero + original LaserPlate
 │   ├── JmdLogo.tsx               # Brand SVG logo mark
-│   ├── LaserPlate.tsx            # Original animated laser-cut ACP hero plate
+│   ├── LaserPlate.tsx            # Original laser-cut ACP plate + 3D depth layers
 │   ├── Lightbox.tsx              # Full-screen swipeable/zoomable photo viewer
 │   ├── Marquee.tsx               # Scroll-velocity kinetic marquee
 │   ├── Navbar.tsx                # Floating nav pill, quote trigger, theme toggle
