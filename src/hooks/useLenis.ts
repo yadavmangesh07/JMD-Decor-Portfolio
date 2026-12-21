@@ -11,23 +11,50 @@ export function useLenis() {
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      lerp: 0.085,
+      lerp: 0.115,
       wheelMultiplier: 1,
-      touchMultiplier: 1.4,
+      touchMultiplier: 1.2,
       smoothWheel: true,
       syncTouch: false,
     });
     lenisRef.current = lenis;
 
     let rafId = 0;
+    let running = false;
     const raf = (time: number) => {
+      if (document.hidden) {
+        running = false;
+        rafId = 0;
+        return;
+      }
       lenis.raf(time);
       rafId = requestAnimationFrame(raf);
     };
-    rafId = requestAnimationFrame(raf);
+
+    const startRaf = () => {
+      if (!running && !document.hidden) {
+        running = true;
+        rafId = requestAnimationFrame(raf);
+      }
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+        running = false;
+      } else {
+        startRaf();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibility);
+    startRaf();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (rafId) cancelAnimationFrame(rafId);
+      running = false;
       lenis.destroy();
       lenisRef.current = null;
     };

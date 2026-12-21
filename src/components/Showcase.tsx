@@ -7,6 +7,8 @@ import {
   type ShowcaseCategory,
   type ShowcaseItem,
 } from '../data/site';
+import { TiltCard } from './TiltCard';
+import { FeaturedDeck } from './FeaturedDeck';
 
 interface ShowcaseProps {
   onSelectItem: (item: ShowcaseItem, visibleItems: ShowcaseItem[]) => void;
@@ -198,6 +200,14 @@ export function Showcase({ onSelectItem, onScrollTo }: ShowcaseProps) {
     }
   };
 
+  const featuredItems = useMemo(() => {
+    const picks = ['lush', 'nykaa-luxe', 'mrdiy', 'reliance', 'next-storefront', 'palmonas-fascia', 'godrej', 'mango'];
+    const found = picks
+      .map((id) => SHOWCASE_ITEMS.find((item) => item.id === id))
+      .filter((x): x is ShowcaseItem => Boolean(x));
+    return found.length >= 4 ? found : SHOWCASE_ITEMS.slice(0, 8);
+  }, []);
+
   return (
     <section
       id="showcase"
@@ -223,16 +233,22 @@ export function Showcase({ onSelectItem, onScrollTo }: ShowcaseProps) {
             </h2>
           </motion.div>
           <p className="max-w-[46ch] text-[0.98rem] text-[var(--fg-2)] lg:justify-self-end lg:text-right">
-            Scroll through all three chapters — tabs switch automatically as you browse, or jump
-            straight to any category. Tap any photo to inspect full size.
+            Hover the featured index or swipe the spotlight, then browse all three chapters below.
+            Tap any photo to inspect full size.
           </p>
         </div>
+
+        {/* Modern Editorial Featured Spotlight Deck */}
+        <FeaturedDeck
+          items={featuredItems}
+          onSelectItem={(item) => onSelectItem(item, SHOWCASE_ITEMS)}
+        />
       </div>
 
       {/* Sticky Auto-Switching Tab Bar */}
       <div
         ref={tabBarRef}
-        className="sticky z-40 mt-8 border-y border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl transition-colors"
+        className="sticky z-40 mt-8 border-y border-[var(--line)] bg-[var(--surface)]/96 transition-colors"
         style={{ top: 'var(--nav-h, 80px)' }}
       >
         <div className="wrap flex items-center justify-between gap-4 py-3">
@@ -261,7 +277,7 @@ export function Showcase({ onSelectItem, onScrollTo }: ShowcaseProps) {
                     <motion.span
                       layoutId="showcase-filter-pill"
                       transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-[var(--accent)]"
+                      className="absolute inset-0 rounded-full bg-[var(--accent-solid)]"
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-2">
@@ -353,45 +369,48 @@ export function Showcase({ onSelectItem, onScrollTo }: ShowcaseProps) {
                           className="brk group m-0"
                           style={{ '--bl': '15px' } as React.CSSProperties}
                         >
-                          <button
-                            type="button"
-                            onClick={() => onSelectItem(item, SHOWCASE_ITEMS)}
-                            aria-label={`View larger: ${item.name}, ${item.tag}`}
-                            className="relative block w-full cursor-zoom-in overflow-hidden bg-[var(--bg-2)] text-left focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
-                          >
-                            <div
-                              className={`relative w-full overflow-hidden ${
-                                isCompact ? 'grid place-items-center bg-[var(--plate)] p-3' : ''
-                              }`}
-                              style={{
-                                aspectRatio: `${item.width} / ${item.height}`,
-                              }}
+                          <TiltCard maxTilt={5.5}>
+                            <button
+                              type="button"
+                              data-cursor="ZOOM"
+                              onClick={() => onSelectItem(item, SHOWCASE_ITEMS)}
+                              aria-label={`View larger: ${item.name}, ${item.tag}`}
+                              className="relative block w-full cursor-zoom-in overflow-hidden bg-[var(--bg-2)] text-left focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
                             >
-                              <img
-                                src={item.src}
-                                alt={`${item.name} — ${item.tag}`}
-                                width={item.width}
-                                height={item.height}
-                                loading="lazy"
-                                decoding="async"
-                                className={`h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045] ${
-                                  isCompact ? 'object-contain' : 'object-cover'
+                              <div
+                                className={`relative w-full overflow-hidden ${
+                                  isCompact ? 'grid place-items-center bg-[var(--plate)] p-3' : ''
                                 }`}
-                              />
-                            </div>
+                                style={{
+                                  aspectRatio: `${item.width} / ${item.height}`,
+                                }}
+                              >
+                                <img
+                                  src={item.src}
+                                  alt={`${item.name} — ${item.tag}`}
+                                  width={item.width}
+                                  height={item.height}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className={`h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045] ${
+                                    isCompact ? 'object-contain' : 'object-cover'
+                                  }`}
+                                />
+                              </div>
 
-                            <div
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/70 via-black/15 to-transparent p-3.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
-                            >
-                              <span className="font-mono-tech text-[0.65rem] tracking-[0.14em] text-white/90 uppercase">
-                                {chapter.title}
-                              </span>
-                              <span className="grid h-8 w-8 place-items-center rounded-full bg-white/15 text-white backdrop-blur-sm">
-                                <Maximize2 className="h-3.5 w-3.5" />
-                              </span>
-                            </div>
-                          </button>
+                              <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0 flex items-end justify-between bg-gradient-to-t from-black/70 via-black/15 to-transparent p-3.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+                              >
+                                <span className="font-mono-tech text-[0.65rem] tracking-[0.14em] text-white/90 uppercase">
+                                  {chapter.title}
+                                </span>
+                                <span className="grid h-8 w-8 place-items-center rounded-full bg-black/55 text-white">
+                                  <Maximize2 className="h-3.5 w-3.5" />
+                                </span>
+                              </div>
+                            </button>
+                          </TiltCard>
 
                           <figcaption className="font-mono-tech flex items-baseline justify-between gap-3 pt-2.5 text-[0.7rem] tracking-[0.09em] uppercase">
                             <span className="font-medium text-[var(--fg)]">{item.name}</span>

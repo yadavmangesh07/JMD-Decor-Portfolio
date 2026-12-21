@@ -25,19 +25,20 @@
   --surface: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.78);
   --fg: #1d1819;
-  --fg-2: #5b5254;
-  --fg-3: #7f7476;
+  --fg-2: #52494b;
+  --fg-3: #655b5d;
   --line: rgba(29, 24, 25, 0.14);
   --line-strong: rgba(29, 24, 25, 0.28);
-  --accent: #d9141e;
-  --accent-deep: #b80f18;
-  --glow: rgba(217, 20, 30, 0.45);
-  --why: #ce121c;
+  --accent: #c61019;
+  --accent-solid: #c61019;
+  --accent-deep: #a30c14;
+  --glow: rgba(217, 20, 30, 0.42);
+  --why: #c4101a;
   --plate: #171213;
   --plate-2: #221c1d;
   --plate-fg: #f5eeee;
-  --plate-muted: rgba(245, 238, 238, 0.68);
-  --plate-line: rgba(245, 238, 238, 0.15);
+  --plate-muted: rgba(245, 238, 238, 0.78);
+  --plate-line: rgba(245, 238, 238, 0.16);
   --slate: #2f2b2c;
   --jmd-red: #ec1c24;
   --jmd-dark: #9b2328;
@@ -53,14 +54,15 @@
   --bg: #0c090a;
   --bg-2: #141011;
   --surface: #1a1516;
-  --surface-glass: rgba(20, 16, 17, 0.78);
+  --surface-glass: rgba(20, 16, 17, 0.82);
   --fg: #f5efef;
-  --fg-2: #b9adb0;
-  --fg-3: #8c8083;
-  --line: rgba(245, 239, 239, 0.13);
+  --fg-2: #c4b8bb;
+  --fg-3: #9d9194;
+  --line: rgba(245, 239, 239, 0.14);
   --line-strong: rgba(245, 239, 239, 0.28);
-  --accent: #ff3a45;
-  --accent-deep: #e01f2b;
+  --accent: #ff4752;
+  --accent-solid: #c81520;
+  --accent-deep: #a8101a;
   --glow: rgba(255, 58, 69, 0.56);
   --plate: #120e0f;
   --plate-2: #1c1617;
@@ -193,7 +195,6 @@
   .hero-surface {
     position: relative;
     overflow: clip;
-    transition: --mx 0.85s cubic-bezier(0.22, 1, 0.36, 1), --my 0.85s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .hero-surface::before {
@@ -301,6 +302,62 @@
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  /* ---------- Precision reticle custom cursor ---------- */
+  .custom-cursor-ring {
+    width: 34px;
+    height: 34px;
+    --cs: 1;
+  }
+
+  .custom-cursor-ring.cursor-hover {
+    width: 56px;
+    height: 56px;
+    border-color: var(--accent);
+    background: rgba(217, 20, 30, 0.1);
+  }
+
+  .custom-cursor-ring.cursor-labeled {
+    width: 50px;
+    height: 50px;
+    border-color: var(--accent);
+    background: rgba(198, 16, 25, 0.12);
+    box-shadow: none;
+  }
+
+  /* ---------- Subtle architectural surface vignette (zero GPU filter cost) ---------- */
+  .grain-overlay {
+    display: none;
+  }
+
+  /* ---------- Open-canvas official brand logo styling ---------- */
+  .brand-logo-mono {
+    filter: brightness(0);
+    opacity: 0.78;
+    transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+  }
+
+  :root[data-theme='dark'] .brand-logo-mono {
+    filter: brightness(0) invert(1);
+    opacity: 0.84;
+  }
+
+  .brand-logo-color {
+    opacity: 0.92;
+    transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .group:hover .brand-logo-mono,
+  .group:hover .brand-logo-color {
+    opacity: 1;
+  }
+
+  /* ---------- Ambient subtle hero studio rim glow ---------- */
+  .studio-halo {
+    background:
+      radial-gradient(45% 40% at 72% 45%, var(--glow), transparent 72%),
+      radial-gradient(32% 28% at 18% 82%, rgba(217, 20, 30, 0.14), transparent 76%);
   }
 }
 
