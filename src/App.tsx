@@ -99,7 +99,7 @@ export default function App() {
       />
 
       <main>
-        <Hero theme={theme} onNavigate={scrollTo} onOpenQuote={handleOpenQuote} />
+        <Hero onNavigate={scrollTo} onOpenQuote={handleOpenQuote} onSelectItem={handleSelectItem} />
         <Marquee />
         <Suspense fallback={<div className="min-h-[40vh]" aria-hidden="true" />}>
           <About />

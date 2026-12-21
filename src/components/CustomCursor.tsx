@@ -137,10 +137,7 @@ export function CustomCursor() {
         ref={ringRef}
         className="custom-cursor-ring fixed top-0 left-0 grid place-items-center rounded-full border border-[var(--accent)]/60 opacity-0 transition-[width,height,background-color,border-color,opacity] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
       >
-        <span
-          ref={labelRef}
-          className="font-mono-tech text-[0.58rem] font-semibold tracking-[0.14em] text-white uppercase whitespace-nowrap"
-        />
+        <span ref={labelRef} className="sr-only" />
       </div>
     </div>
   );

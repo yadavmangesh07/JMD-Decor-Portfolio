@@ -320,11 +320,11 @@
   }
 
   .custom-cursor-ring.cursor-labeled {
-    width: 88px;
-    height: 88px;
+    width: 50px;
+    height: 50px;
     border-color: var(--accent);
-    background: var(--accent);
-    box-shadow: 0 0 28px var(--glow);
+    background: rgba(198, 16, 25, 0.12);
+    box-shadow: none;
   }
 
   /* ---------- Subtle architectural surface vignette (zero GPU filter cost) ---------- */

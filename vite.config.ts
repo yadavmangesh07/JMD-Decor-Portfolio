@@ -15,7 +15,6 @@ export default defineConfig({
           vendor: ['react', 'react-dom'],
           motion: ['framer-motion', 'lenis'],
           icons: ['lucide-react'],
-          three: ['three'],
         },
       },
     },

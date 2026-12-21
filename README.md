@@ -8,17 +8,15 @@ Portfolio website for **JMD Décor** (Goregaon (W), Mumbai) — turnkey architec
 
 - **Framework:** React 19 + TypeScript + Vite 6 (`base: '/home/'`)
 - **Styling:** Tailwind CSS v4 + CSS custom properties (light & dark theme)
-- **3D / WebGL:** Three.js (lazy-loaded hero signage studio)
 - **Motion & Scroll:** Framer Motion + Lenis smooth scrolling
 - **Icons:** Lucide React
 - **Fonts:** Big Shoulders Display, Manrope, IBM Plex Mono (non-blocking preload)
 
 ## Key Features
 
-- **Interactive Hero & Lazy 3D Signage Studio** (`src/components/Hero.tsx`, `src/components/LaserPlate.tsx`, `src/components/three/HeroSignageStage.tsx`, `src/components/three/jmdGeometry.ts`)
-  - Renders the lightweight `LaserPlate` SVG immediately on frame 0 for instant FCP/LCP.
-  - Auto-upgrades during browser idle on capable desktop devices (`>= 1024px`, fine pointer, `>= 4` cores, no `saveData`) to a real-time WebGL 3D extruded **JMD Décor** sign assembly featuring brushed ACP backing, stainless standoffs, MS subframe truss, internal LED diodes, rear halo glow, live perimeter laser sparks, drag-to-orbit inspection, **Explode CAD / Assemble**, **Replay Laser**, and **After Dark / Studio** lighting controls.
-  - On mobile/low-power devices, stays lightweight by default with an on-demand **`Launch 3D`** button.
+- **Editorial Layered Hero Showcase** (`src/components/Hero.tsx`, `src/components/HeroShowcase.tsx`)
+  - Displays real high-res JMD Décor installations (`Nykaa Luxe`, `LUSH`, `MR. D.I.Y.`, `NEXT`) inside a softly tilted layered gallery frame with an authentic `JmdLogo` SVG badge, subtle offset depth preview card, under-frame chapter switcher with auto-advance progress hairline, and click-to-inspect Lightbox integration.
+  - Zero heavy WebGL shader or canvas overhead on initial load — instant LCP and smooth 60–120 fps on both desktop and mobile.
 - **Kinetic Velocity Marquee & Drafting Frame** (`src/components/Marquee.tsx`, `src/components/DraftingFrame.tsx`, `src/components/CustomCursor.tsx`)
   - Scroll-velocity kinetic skew on marquee tracks, live perimeter progress frame with section telemetry, and a desktop-only precision reticle cursor that sleeps when idle.
 - **About & Tilt Capabilities** (`src/components/About.tsx`, `src/components/TiltCard.tsx`)
@@ -62,7 +60,8 @@ src/
 │   ├── DraftingFrame.tsx         # Viewport progress frame & section telemetry
 │   ├── FeaturedDeck.tsx          # Split editorial spotlight carousel
 │   ├── Footer.tsx                # Footer & back-to-top
-│   ├── Hero.tsx                  # Instant LCP hero + lazy 3D studio upgrade
+│   ├── Hero.tsx                  # Instant LCP hero + layered gallery stage
+│   ├── HeroShowcase.tsx          # Editorial signage showcase & switcher
 │   ├── JmdLogo.tsx               # Brand SVG logo mark
 │   ├── LaserPlate.tsx            # Lightweight animated laser-cut hero plate
 │   ├── Lightbox.tsx              # Full-screen swipeable/zoomable photo viewer
@@ -75,10 +74,7 @@ src/
 │   ├── Services.tsx              # Interactive workflow rows & preview deck
 │   ├── Showcase.tsx              # FeaturedDeck + chaptered masonry archive
 │   ├── TiltCard.tsx              # 3D perspective hover tilt + specular glare
-│   ├── Toast.tsx                 # Copy/action toast notifications
-│   └── three/
-│       ├── HeroSignageStage.tsx  # Interactive WebGL 3D JMD sign studio
-│       └── jmdGeometry.ts        # Extruded JMD channel letter geometry & PBR mats
+│   └── Toast.tsx                 # Copy/action toast notifications
 ├── data/
 │   ├── process.ts                # 8 process stage definitions
 │   └── site.ts                   # Studio info, services & 30 showcase items
