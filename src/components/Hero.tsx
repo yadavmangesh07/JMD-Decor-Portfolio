@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
 import { SHOWCASE_ITEMS, SITE } from '../data/site';
-import { HeroSignMotion } from './HeroSignMotion';
+import { LaserPlate } from './LaserPlate';
 
 interface HeroProps {
   onNavigate: (id: string) => void;
@@ -139,10 +139,13 @@ export function Hero({ onNavigate, onOpenQuote }: HeroProps) {
             </div>
           </div>
 
-          {/* Modern Frameless Architectural Sign Sculpture Animation */}
-          <motion.div style={{ y: stageY }} className="w-full">
-            <HeroSignMotion />
-            <div className="font-mono-tech mt-2 flex items-center justify-between px-1 text-[0.66rem] tracking-[0.14em] text-[var(--fg-2)] uppercase">
+          {/* Original Interactive Laser Plate */}
+          <motion.div
+            style={{ y: stageY }}
+            className="mx-auto w-full max-w-[580px] lg:mx-0 lg:max-w-none"
+          >
+            <LaserPlate />
+            <div className="font-mono-tech mt-4 flex items-center justify-between px-1 text-[0.68rem] tracking-[0.14em] text-[var(--fg-2)] uppercase">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                 Goregaon (W), Mumbai

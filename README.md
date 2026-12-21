@@ -14,9 +14,9 @@ Portfolio website for **JMD Décor** (Goregaon (W), Mumbai) — turnkey architec
 
 ## Key Features
 
-- **Frameless Kinetic `JMD` Sculpture Hero** (`src/components/Hero.tsx`, `src/components/HeroSignMotion.tsx`)
-  - Open-canvas high-DPI Canvas 2D architectural sculpture built from the exact official `JmdLogo` vector geometry (pixel-matched negative-space `d` mask) with zero card boxes, zero WebGL overhead, and automatic off-screen pausing.
-  - Three interactive Swiss-tabbed modes: **`01 Contour`** (parametric CNC-milled topographic relief ribbons with transparent occlusion masking), **`02 Louvers`** (kinetic vertical facade fins), and **`03 Matrix`** (optical LED halftone grid). Move pointer to sculpt with spring physics; click/tap to trigger an expanding pulse wave.
+- **Interactive Laser-Cut Hero Plate** (`src/components/Hero.tsx`, `src/components/LaserPlate.tsx`)
+  - Restores the original JMD Décor ACP sign plate animation with exact official `JMD` vector artwork, live SVG laser-cut trace, canvas sparks, and click/Enter replay.
+  - Zero WebGL overhead — instant LCP, DPR capped at `1.5`, deferred animation start (`350ms`), and automatic off-screen pausing.
 - **Kinetic Velocity Marquee & Drafting Frame** (`src/components/Marquee.tsx`, `src/components/DraftingFrame.tsx`, `src/components/CustomCursor.tsx`)
   - Scroll-velocity kinetic skew on marquee tracks, live perimeter progress frame with section telemetry, and a desktop-only precision reticle cursor that sleeps when idle.
 - **About & Tilt Capabilities** (`src/components/About.tsx`, `src/components/TiltCard.tsx`)
@@ -60,10 +60,9 @@ src/
 │   ├── DraftingFrame.tsx         # Viewport progress frame & section telemetry
 │   ├── FeaturedDeck.tsx          # Split editorial spotlight carousel
 │   ├── Footer.tsx                # Footer & back-to-top
-│   ├── Hero.tsx                  # Instant LCP hero + interactive sign sculpture
-│   ├── HeroSignMotion.tsx        # Frameless Canvas 2D kinetic JMD sculpture
+│   ├── Hero.tsx                  # Instant LCP hero + original LaserPlate
 │   ├── JmdLogo.tsx               # Brand SVG logo mark
-│   ├── LaserPlate.tsx            # Lightweight animated laser-cut hero plate
+│   ├── LaserPlate.tsx            # Original animated laser-cut ACP hero plate
 │   ├── Lightbox.tsx              # Full-screen swipeable/zoomable photo viewer
 │   ├── Marquee.tsx               # Scroll-velocity kinetic marquee
 │   ├── Navbar.tsx                # Floating nav pill, quote trigger, theme toggle
