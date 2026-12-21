@@ -14,9 +14,9 @@ Portfolio website for **JMD Décor** (Goregaon (W), Mumbai) — turnkey architec
 
 ## Key Features
 
-- **Editorial Layered Hero Showcase** (`src/components/Hero.tsx`, `src/components/HeroShowcase.tsx`)
-  - Displays real high-res JMD Décor installations (`Nykaa Luxe`, `LUSH`, `MR. D.I.Y.`, `NEXT`) inside a softly tilted layered gallery frame with an authentic `JmdLogo` SVG badge, subtle offset depth preview card, under-frame chapter switcher with auto-advance progress hairline, and click-to-inspect Lightbox integration.
-  - Zero heavy WebGL shader or canvas overhead on initial load — instant LCP and smooth 60–120 fps on both desktop and mobile.
+- **Frameless Interactive Sign Sculpture Hero** (`src/components/Hero.tsx`, `src/components/HeroSignMotion.tsx`)
+  - Modern GPU CSS 3D architectural sign sculpture featuring the exact official `JmdLogo` SVG (zero geometry distortion), ambient breathing halo aura, orbiting hairline rings, pointer-tracked damped 3D tilt with dynamic specular glass sheen, click-to-explode 4-layer CAD stack (`Brushed ACP Base`, `Structural Frame`, `LED Halo Diffuser`, `JMD acrylic face`), and a **`Halo Glow` / `Studio`** lighting toggle.
+  - Zero WebGL shader or canvas overhead on initial load — instant LCP and silky 60–120 fps on both desktop and mobile.
 - **Kinetic Velocity Marquee & Drafting Frame** (`src/components/Marquee.tsx`, `src/components/DraftingFrame.tsx`, `src/components/CustomCursor.tsx`)
   - Scroll-velocity kinetic skew on marquee tracks, live perimeter progress frame with section telemetry, and a desktop-only precision reticle cursor that sleeps when idle.
 - **About & Tilt Capabilities** (`src/components/About.tsx`, `src/components/TiltCard.tsx`)
@@ -38,7 +38,7 @@ Portfolio website for **JMD Décor** (Goregaon (W), Mumbai) — turnkey architec
 
 ## Performance & Accessibility
 
-- **Non-blocking fonts & code splitting:** Google Fonts load via `rel="preload"` + `onload` swap (`index.html`). Below-the-fold sections (`About`, `Clients`, `Services`, `ProcessJourney`, `Showcase`, `Contact`, `Footer`), overlays (`Lightbox`, `QuoteDrawer`), and `three` are lazy-loaded into separate chunks (`vite.config.ts`). `useActiveSection` uses a `MutationObserver` so nav scroll-spy tracks lazy-mounted sections automatically.
+- **Non-blocking fonts & code splitting:** Google Fonts load via `rel="preload"` + `onload` swap (`index.html`). Below-the-fold sections (`About`, `Clients`, `Services`, `ProcessJourney`, `Showcase`, `Contact`, `Footer`) and overlays (`Lightbox`, `QuoteDrawer`) are lazy-loaded into separate chunks. `useActiveSection` uses a `MutationObserver` so nav scroll-spy tracks lazy-mounted sections automatically.
 - **Asset resolution:** All local images and icons resolve through `assetUrl()` (`src/utils/asset.ts`) and `%BASE_URL%` (`index.html`) so assets work identically in Vite dev, preview, and Vercel deployments with `base: '/home/'`.
 - **Smooth rendering:** Zero full-screen SVG noise filters, off-screen WebGL pausing, DPR capped at `1.5`, idle-sleeping custom cursor, and `prefers-reduced-motion` support.
 - **WCAG AA contrast & ARIA:** High-contrast `--fg-3`, `--accent`, and `--accent-solid` tokens for both light and dark themes, semantic carousel/tablist ARIA attributes, keyboard navigation, and focus trapping in overlays.
@@ -60,8 +60,8 @@ src/
 │   ├── DraftingFrame.tsx         # Viewport progress frame & section telemetry
 │   ├── FeaturedDeck.tsx          # Split editorial spotlight carousel
 │   ├── Footer.tsx                # Footer & back-to-top
-│   ├── Hero.tsx                  # Instant LCP hero + layered gallery stage
-│   ├── HeroShowcase.tsx          # Editorial signage showcase & switcher
+│   ├── Hero.tsx                  # Instant LCP hero + interactive sign sculpture
+│   ├── HeroSignMotion.tsx        # Frameless GPU CSS 3D sign layers animation
 │   ├── JmdLogo.tsx               # Brand SVG logo mark
 │   ├── LaserPlate.tsx            # Lightweight animated laser-cut hero plate
 │   ├── Lightbox.tsx              # Full-screen swipeable/zoomable photo viewer

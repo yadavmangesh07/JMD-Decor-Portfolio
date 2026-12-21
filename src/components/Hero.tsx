@@ -1,18 +1,17 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
-import { SHOWCASE_ITEMS, SITE, type ShowcaseItem } from '../data/site';
-import { HeroShowcase } from './HeroShowcase';
+import { SHOWCASE_ITEMS, SITE } from '../data/site';
+import { HeroSignMotion } from './HeroSignMotion';
 
 interface HeroProps {
   onNavigate: (id: string) => void;
   onOpenQuote: () => void;
-  onSelectItem: (item: ShowcaseItem, visibleItems: ShowcaseItem[]) => void;
 }
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-export function Hero({ onNavigate, onOpenQuote, onSelectItem }: HeroProps) {
+export function Hero({ onNavigate, onOpenQuote }: HeroProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -140,10 +139,10 @@ export function Hero({ onNavigate, onOpenQuote, onSelectItem }: HeroProps) {
             </div>
           </div>
 
-          {/* Modern Editorial Layered Signage Showcase */}
+          {/* Modern Frameless Architectural Sign Sculpture Animation */}
           <motion.div style={{ y: stageY }} className="w-full">
-            <HeroShowcase onSelectItem={onSelectItem} />
-            <div className="font-mono-tech mt-3.5 flex items-center justify-between px-0.5 text-[0.66rem] tracking-[0.14em] text-[var(--fg-2)] uppercase">
+            <HeroSignMotion />
+            <div className="font-mono-tech mt-2 flex items-center justify-between px-1 text-[0.66rem] tracking-[0.14em] text-[var(--fg-2)] uppercase">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                 Goregaon (W), Mumbai
