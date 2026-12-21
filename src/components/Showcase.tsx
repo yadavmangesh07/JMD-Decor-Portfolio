@@ -248,7 +248,7 @@ export function Showcase({ onSelectItem, onScrollTo }: ShowcaseProps) {
       {/* Sticky Auto-Switching Tab Bar */}
       <div
         ref={tabBarRef}
-        className="sticky z-40 mt-8 border-y border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-md transition-colors"
+        className="sticky z-40 mt-8 border-y border-[var(--line)] bg-[var(--surface)]/96 transition-colors"
         style={{ top: 'var(--nav-h, 80px)' }}
       >
         <div className="wrap flex items-center justify-between gap-4 py-3">
@@ -405,7 +405,7 @@ export function Showcase({ onSelectItem, onScrollTo }: ShowcaseProps) {
                                 <span className="font-mono-tech text-[0.65rem] tracking-[0.14em] text-white/90 uppercase">
                                   {chapter.title}
                                 </span>
-                                <span className="grid h-8 w-8 place-items-center rounded-full bg-white/15 text-white backdrop-blur-sm">
+                                <span className="grid h-8 w-8 place-items-center rounded-full bg-black/55 text-white">
                                   <Maximize2 className="h-3.5 w-3.5" />
                                 </span>
                               </div>

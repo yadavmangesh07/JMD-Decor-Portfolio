@@ -66,13 +66,39 @@ export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
     };
   }, []);
 
+  const heroRectRef = useRef<DOMRect | null>(null);
+  const pointerRafRef = useRef(0);
+  const pendingPointerRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    const updateHeroRect = () => {
+      if (heroRef.current) heroRectRef.current = heroRef.current.getBoundingClientRect();
+    };
+    updateHeroRect();
+    window.addEventListener('resize', updateHeroRect, { passive: true });
+    return () => {
+      window.removeEventListener('resize', updateHeroRect);
+      if (pointerRafRef.current) cancelAnimationFrame(pointerRafRef.current);
+    };
+  }, []);
+
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse' || !heroRef.current) return;
-    const r = heroRef.current.getBoundingClientRect();
-    const mx = ((e.clientX - r.left) / r.width) * 100;
-    const my = ((e.clientY - r.top) / r.height) * 100;
-    heroRef.current.style.setProperty('--mx', `${mx.toFixed(1)}%`);
-    heroRef.current.style.setProperty('--my', `${my.toFixed(1)}%`);
+    pendingPointerRef.current = { x: e.clientX, y: e.clientY };
+    if (!pointerRafRef.current) {
+      pointerRafRef.current = requestAnimationFrame(() => {
+        pointerRafRef.current = 0;
+        const el = heroRef.current;
+        const pt = pendingPointerRef.current;
+        if (!el || !pt) return;
+        const r = heroRectRef.current ?? el.getBoundingClientRect();
+        heroRectRef.current = r;
+        const mx = ((pt.x - r.left) / Math.max(1, r.width)) * 100;
+        const my = ((pt.y - r.top) / Math.max(1, r.height)) * 100;
+        el.style.setProperty('--mx', `${mx.toFixed(1)}%`);
+        el.style.setProperty('--my', `${my.toFixed(1)}%`);
+      });
+    }
   };
 
   return (
@@ -204,7 +230,7 @@ export function Hero({ theme, onNavigate, onOpenQuote }: HeroProps) {
                   <button
                     type="button"
                     onClick={() => setEnable3D(true)}
-                    className="font-mono-tech absolute right-3 bottom-3 z-20 inline-flex cursor-pointer items-center gap-1.5 border border-white/25 bg-[#120e0f]/85 px-3 py-1.5 text-[0.6rem] font-medium tracking-[0.14em] text-white uppercase backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-solid)]"
+                    className="font-mono-tech absolute right-3 bottom-3 z-20 inline-flex cursor-pointer items-center gap-1.5 border border-white/25 bg-[#120e0f]/92 px-3 py-1.5 text-[0.6rem] font-medium tracking-[0.14em] text-white uppercase transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-solid)]"
                   >
                     <Box className="h-3 w-3" aria-hidden="true" />
                     <span>Launch 3D</span>

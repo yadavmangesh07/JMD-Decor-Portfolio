@@ -91,22 +91,22 @@ export function DraftingFrame({ activeSection }: DraftingFrameProps) {
       <span
         ref={ftTRef}
         className="absolute top-0 right-0 left-0 h-[2.5px] origin-left bg-[var(--accent)] opacity-0 will-change-transform"
-        style={{ boxShadow: '0 0 6px var(--glow), 0 0 14px var(--glow)', transform: 'scaleX(0)' }}
+        style={{ boxShadow: '0 0 5px var(--glow)', transform: 'scaleX(0)' }}
       />
       <span
         ref={ftRRef}
         className="absolute top-0 right-0 bottom-0 w-[2.5px] origin-top bg-[var(--accent)] opacity-0 will-change-transform"
-        style={{ boxShadow: '0 0 6px var(--glow), 0 0 14px var(--glow)', transform: 'scaleY(0)' }}
+        style={{ boxShadow: '0 0 5px var(--glow)', transform: 'scaleY(0)' }}
       />
       <span
         ref={ftBRef}
         className="absolute right-0 bottom-0 left-0 h-[2.5px] origin-right bg-[var(--accent)] opacity-0 will-change-transform"
-        style={{ boxShadow: '0 0 6px var(--glow), 0 0 14px var(--glow)', transform: 'scaleX(0)' }}
+        style={{ boxShadow: '0 0 5px var(--glow)', transform: 'scaleX(0)' }}
       />
       <span
         ref={ftLRef}
         className="absolute top-0 bottom-0 left-0 w-[2.5px] origin-bottom bg-[var(--accent)] opacity-0 will-change-transform"
-        style={{ boxShadow: '0 0 6px var(--glow), 0 0 14px var(--glow)', transform: 'scaleY(0)' }}
+        style={{ boxShadow: '0 0 5px var(--glow)', transform: 'scaleY(0)' }}
       />
 
       {/* Corner registration brackets */}

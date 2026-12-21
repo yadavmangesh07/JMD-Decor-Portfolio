@@ -187,7 +187,7 @@ export function FeaturedDeck({ items, onSelectItem }: FeaturedDeckProps) {
           <div className="absolute right-0 bottom-0 left-0 z-10 flex flex-wrap items-end justify-between gap-4 p-5 sm:p-7">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2 font-mono-tech text-[0.6rem] tracking-[0.16em] uppercase">
-                <span className="border border-white/25 bg-black/45 px-2 py-0.5 text-white/90 backdrop-blur-sm">
+                <span className="border border-white/25 bg-black/68 px-2 py-0.5 text-white/90">
                   {CATEGORY_LABEL[activeItem.category]}
                 </span>
                 <span className="text-[#ff6b73]">{activeItem.tag}</span>
@@ -217,7 +217,7 @@ export function FeaturedDeck({ items, onSelectItem }: FeaturedDeckProps) {
                   step(-1);
                 }}
                 aria-label="Previous featured project"
-                className="grid h-10 w-10 cursor-pointer place-items-center border border-white/25 bg-black/45 text-white backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-solid)]"
+                className="grid h-10 w-10 cursor-pointer place-items-center border border-white/25 bg-black/68 text-white transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-solid)]"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
@@ -228,7 +228,7 @@ export function FeaturedDeck({ items, onSelectItem }: FeaturedDeckProps) {
                   step(1);
                 }}
                 aria-label="Next featured project"
-                className="grid h-10 w-10 cursor-pointer place-items-center border border-white/25 bg-black/45 text-white backdrop-blur-sm transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-solid)]"
+                className="grid h-10 w-10 cursor-pointer place-items-center border border-white/25 bg-black/68 text-white transition-colors hover:border-[var(--accent)] hover:bg-[var(--accent-solid)]"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>

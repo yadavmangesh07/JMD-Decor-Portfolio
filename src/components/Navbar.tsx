@@ -104,7 +104,7 @@ export function Navbar({
         data-nav-root
         className={`fixed top-0 right-0 left-0 z-[60] transition-all duration-300 ${
           scrolled
-            ? 'border-b border-[var(--line)] bg-[var(--surface-glass)] backdrop-blur-xl'
+            ? 'border-b border-[var(--line)] bg-[var(--surface)]/95'
             : 'border-b border-transparent bg-transparent'
         }`}
         style={{

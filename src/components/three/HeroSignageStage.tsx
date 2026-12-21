@@ -14,7 +14,7 @@ interface HeroSignageStageProps {
   scrollProgress?: () => number;
 }
 
-const MAX_SPARKS = 80;
+const MAX_SPARKS = 44;
 
 export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -57,6 +57,7 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: true,
+        stencil: false,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -64,7 +65,7 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
       return;
     }
 
-    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const dpr = Math.min(1.35, window.devicePixelRatio || 1);
     renderer.setPixelRatio(dpr);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
@@ -80,15 +81,12 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
     const camera = new THREE.PerspectiveCamera(34, 1.3, 0.1, 60);
     camera.position.set(0.25, 0.18, 9.2);
 
-    // Lighting rig
+    // Lighting rig (zero shadow map overhead)
     const hemi = new THREE.HemisphereLight(0xf6f0f0, 0x261d1f, 0.9);
     scene.add(hemi);
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
     keyLight.position.set(5, 6.5, 7);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(1024, 1024);
-    keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight(0xff4a55, 1.6);
@@ -139,7 +137,7 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
       sign.plateWidth + 0.08,
       sign.plateHeight + 0.08,
       0.29,
-      260,
+      180,
     ).map((p) => new THREE.Vector3(p.x, p.y, 0.135));
 
     const traceGeo = new THREE.BufferGeometry().setFromPoints(perimeterPts);
@@ -166,7 +164,7 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
     sign.backplateGroup.add(guideLoop);
 
     // Molten Laser Tip Emitter
-    const tipGeo = new THREE.SphereGeometry(0.075, 16, 16);
+    const tipGeo = new THREE.SphereGeometry(0.075, 12, 12);
     const tipMat = new THREE.MeshBasicMaterial({ color: 0xfff3e0 });
     const laserTip = new THREE.Mesh(tipGeo, tipMat);
     sign.backplateGroup.add(laserTip);
@@ -245,11 +243,21 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
     let lastX = 0;
     let lastY = 0;
     let explodeCur = 0;
+    let lastExplode = -1;
     let nightCur = nightRef.current ? 1 : 0;
+    let lastThemeDark = nightCur > 0.5;
+    let lastLit = -1;
     let laserT = 0;
     let inView = true;
+    let pageVisible = !document.hidden;
     let rafId = 0;
+    let running = false;
     let prevTime = performance.now();
+    let cachedRect = container.getBoundingClientRect();
+
+    const updateRect = () => {
+      cachedRect = container.getBoundingClientRect();
+    };
 
     replayLaserRef.current = () => {
       laserT = 0;
@@ -262,6 +270,7 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      updateRect();
     };
     resize();
 
@@ -272,11 +281,12 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
       isDragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
+      updateRect();
       container.setPointerCapture?.(e.pointerId);
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      const r = container.getBoundingClientRect();
+      if (!inView && !isDragging) return;
       if (isDragging) {
         const dx = e.clientX - lastX;
         const dy = e.clientY - lastY;
@@ -287,10 +297,10 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
         dragRotX = Math.max(-0.62, Math.min(0.62, dragRotX));
         dragRotY = Math.max(-1.05, Math.min(1.05, dragRotY));
       } else if (e.pointerType === 'mouse') {
-        const nx = (e.clientX - r.left) / Math.max(1, r.width) - 0.5;
-        const ny = (e.clientY - r.top) / Math.max(1, r.height) - 0.5;
-        targetRotY = -0.18 + nx * 0.48;
-        targetRotX = -0.1 + ny * 0.34;
+        const nx = (e.clientX - cachedRect.left) / Math.max(1, cachedRect.width) - 0.5;
+        const ny = (e.clientY - cachedRect.top) / Math.max(1, cachedRect.height) - 0.5;
+        targetRotY = -0.18 + Math.max(-0.6, Math.min(0.6, nx)) * 0.48;
+        targetRotX = -0.1 + Math.max(-0.6, Math.min(0.6, ny)) * 0.34;
       }
     };
 
@@ -300,20 +310,16 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
     };
 
     container.addEventListener('pointerdown', onPointerDown);
+    container.addEventListener('pointerenter', updateRect, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        inView = entries[0]?.isIntersecting ?? true;
-      },
-      { threshold: 0.05 },
-    );
-    io.observe(container);
-
     const animate = (now: number) => {
-      rafId = requestAnimationFrame(animate);
-      if (!inView) return;
+      if (!inView || !pageVisible) {
+        running = false;
+        rafId = 0;
+        return;
+      }
 
       const dt = Math.min(0.05, (now - prevTime) / 1000);
       prevTime = now;
@@ -337,21 +343,33 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
       stagePivot.rotation.y += (desiredY - stagePivot.rotation.y) * Math.min(1, dt * 5.2);
       stagePivot.position.y = Math.sin(t * 1.1) * 0.08 - scrollP * 0.3;
 
-      // Smoothly animate Exploded CAD layers (also slightly opens on hero scroll!)
+      // Smoothly animate Exploded CAD layers only when changing
       const explodeTarget = explodedRef.current ? 1 : Math.min(0.55, scrollP * 0.65);
       explodeCur += (explodeTarget - explodeCur) * Math.min(1, dt * 4.5);
-      sign.setExplode(explodeCur);
+      if (Math.abs(explodeCur - lastExplode) > 0.001) {
+        lastExplode = explodeCur;
+        sign.setExplode(explodeCur);
+      }
 
       // Camera breathes slightly and pulls back during Exploded view
       const targetZ = 9.0 + explodeCur * 1.35 + scrollP * 0.85;
       camera.position.z += (targetZ - camera.position.z) * Math.min(1, dt * 4.0);
 
-      // Smooth Day Studio vs After-Dark Neon mood
+      // Smooth Day Studio vs After-Dark Neon mood (dirty-checked to avoid uniform churn)
       const nightTarget = nightRef.current ? 1 : 0;
       nightCur += (nightTarget - nightCur) * Math.min(1, dt * 4.2);
 
-      sign.setTheme(nightCur > 0.5);
-      sign.setLit(0.65 + nightCur * 0.95 + Math.sin(t * 2.2) * 0.08);
+      const wantDark = nightCur > 0.5;
+      if (wantDark !== lastThemeDark) {
+        lastThemeDark = wantDark;
+        sign.setTheme(wantDark);
+      }
+
+      const litVal = 0.65 + nightCur * 0.95 + Math.sin(t * 2.2) * 0.08;
+      if (Math.abs(litVal - lastLit) > 0.01) {
+        lastLit = litVal;
+        sign.setLit(litVal);
+      }
 
       hemi.intensity = 1.25 - nightCur * 0.72;
       keyLight.intensity = 2.6 - nightCur * 1.15;
@@ -378,10 +396,8 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
         laserTip.position.copy(perimeterPts[idx]);
       }
 
-      // Emit molten 3D sparks
-      for (let s = 0; s < 2; s++) {
-        spawnSpark(laserTip.position);
-      }
+      // Emit molten 3D spark (1/frame for silky low GPU cost)
+      spawnSpark(laserTip.position);
 
       // Update sparks with gravity
       for (let i = 0; i < MAX_SPARKS; i++) {
@@ -399,15 +415,55 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
       sparkGeo.attributes.position.needsUpdate = true;
 
       renderer.render(scene, camera);
+      rafId = requestAnimationFrame(animate);
     };
 
-    rafId = requestAnimationFrame(animate);
+    const startLoop = () => {
+      if (!running && inView && pageVisible) {
+        running = true;
+        prevTime = performance.now();
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+
+    const onVisibility = () => {
+      pageVisible = !document.hidden;
+      if (pageVisible) {
+        startLoop();
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+        running = false;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? true;
+        if (inView) {
+          updateRect();
+          startLoop();
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+          running = false;
+        }
+      },
+      { threshold: 0.02 },
+    );
+    io.observe(container);
+
+    startLoop();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
+      running = false;
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       container.removeEventListener('pointerdown', onPointerDown);
+      container.removeEventListener('pointerenter', updateRect);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       sign.dispose();
@@ -442,7 +498,7 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
       ref={containerRef}
       data-cursor="DRAG 3D"
       className="brk relative aspect-[520/415] w-full cursor-grab overflow-visible border border-[var(--plate-line)] bg-[var(--plate)] shadow-[0_38px_110px_-38px_rgba(0,0,0,0.68)] select-none active:cursor-grabbing"
-      style={{ '--bl': '26px' } as React.CSSProperties}
+      style={{ '--bl': '26px', contain: 'layout style' } as React.CSSProperties}
     >
       {/* Subtle studio vignette inside the frame */}
       <div
@@ -455,8 +511,12 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
         }}
       />
 
-      {/* WebGL Canvas Host */}
-      <div ref={canvasHostRef} className="absolute inset-0 overflow-hidden" />
+      {/* WebGL Canvas Host (isolated compositor layer for silky scrolling) */}
+      <div
+        ref={canvasHostRef}
+        className="absolute inset-0 overflow-hidden will-change-transform"
+        style={{ contain: 'strict' }}
+      />
 
       {/* Top architectural console status bar */}
       <div className="pointer-events-none absolute top-3.5 right-4 left-4 flex items-center justify-between gap-2 font-mono-tech text-[0.58rem] tracking-[0.16em] text-white/65 uppercase sm:text-[0.62rem]">
@@ -467,10 +527,10 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
           />
           3D ACP Sign · Interactive
         </span>
-        <span className="hidden text-white/45 sm:inline">Drag to inspect 360°</span>
+        <span className="hidden text-white/55 sm:inline">Drag to inspect 360°</span>
       </div>
 
-      {/* Bottom Interactive Micro-HUD Controls */}
+      {/* Bottom Interactive Micro-HUD Controls (no backdrop-blur over live WebGL = zero GPU readback stall) */}
       <div className="absolute right-3 bottom-3 left-3 z-10 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
@@ -480,10 +540,10 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
               setExploded((v) => !v);
             }}
             data-cursor={exploded ? 'ASSEMBLE' : 'EXPLODE'}
-            className={`font-mono-tech inline-flex cursor-pointer items-center gap-1.5 border px-2.5 py-1.5 text-[0.58rem] font-medium tracking-[0.14em] uppercase backdrop-blur-md transition-all sm:text-[0.62rem] ${
+            className={`font-mono-tech inline-flex cursor-pointer items-center gap-1.5 border px-2.5 py-1.5 text-[0.58rem] font-medium tracking-[0.14em] uppercase transition-colors sm:text-[0.62rem] ${
               exploded
-                ? 'border-[var(--accent)] bg-[var(--accent)] text-white shadow-[0_0_16px_var(--glow)]'
-                : 'border-white/15 bg-black/50 text-white/85 hover:border-[var(--accent)] hover:text-white'
+                ? 'border-[var(--accent-solid)] bg-[var(--accent-solid)] text-white shadow-[0_0_14px_var(--glow)]'
+                : 'border-white/18 bg-[#120e0f]/88 text-white/90 hover:border-[var(--accent)] hover:text-white'
             }`}
           >
             <Layers className="h-3 w-3" aria-hidden="true" />
@@ -497,7 +557,7 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
               replayLaserRef.current?.();
             }}
             data-cursor="LASER"
-            className="font-mono-tech inline-flex cursor-pointer items-center gap-1.5 border border-white/15 bg-black/50 px-2.5 py-1.5 text-[0.58rem] font-medium tracking-[0.14em] text-white/85 uppercase backdrop-blur-md transition-colors hover:border-[var(--accent)] hover:text-white sm:text-[0.62rem]"
+            className="font-mono-tech inline-flex cursor-pointer items-center gap-1.5 border border-white/18 bg-[#120e0f]/88 px-2.5 py-1.5 text-[0.58rem] font-medium tracking-[0.14em] text-white/90 uppercase transition-colors hover:border-[var(--accent)] hover:text-white sm:text-[0.62rem]"
           >
             <RotateCcw className="h-3 w-3 text-[#ff5a62]" aria-hidden="true" />
             <span>Laser</span>
@@ -512,7 +572,7 @@ export function HeroSignageStage({ theme, scrollProgress }: HeroSignageStageProp
           }}
           aria-label={nightMode ? 'Switch 3D sign to studio lighting' : 'Switch 3D sign to after-dark neon lighting'}
           data-cursor={nightMode ? 'STUDIO' : 'NIGHT'}
-          className="font-mono-tech inline-flex cursor-pointer items-center gap-1.5 border border-white/15 bg-black/50 px-2.5 py-1.5 text-[0.58rem] font-medium tracking-[0.14em] text-white/85 uppercase backdrop-blur-md transition-colors hover:border-[var(--accent)] hover:text-white sm:text-[0.62rem]"
+          className="font-mono-tech inline-flex cursor-pointer items-center gap-1.5 border border-white/18 bg-[#120e0f]/88 px-2.5 py-1.5 text-[0.58rem] font-medium tracking-[0.14em] text-white/90 uppercase transition-colors hover:border-[var(--accent)] hover:text-white sm:text-[0.62rem]"
         >
           {nightMode ? (
             <>

@@ -195,7 +195,6 @@
   .hero-surface {
     position: relative;
     overflow: clip;
-    transition: --mx 0.85s cubic-bezier(0.22, 1, 0.36, 1), --my 0.85s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .hero-surface::before {

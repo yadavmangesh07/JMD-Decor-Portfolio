@@ -5,7 +5,7 @@ import * as THREE from 'three';
  * for realistic architectural metal reflections and roughness variation.
  */
 export function createBrushedMetalTexture(baseHex = '#1d1819', streakAlpha = 0.08): THREE.CanvasTexture {
-  const size = 512;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -14,16 +14,16 @@ export function createBrushedMetalTexture(baseHex = '#1d1819', streakAlpha = 0.0
     ctx.fillStyle = baseHex;
     ctx.fillRect(0, 0, size, size);
 
-    // Fine horizontal brushed grain streaks
-    for (let i = 0; i < 1800; i++) {
+    // Fine horizontal brushed grain streaks (lightweight, zero startup hitch)
+    for (let i = 0; i < 420; i++) {
       const y = Math.random() * size;
       const x = Math.random() * size;
-      const len = 60 + Math.random() * 240;
+      const len = 36 + Math.random() * 120;
       const light = Math.random() > 0.45;
       ctx.strokeStyle = light
         ? `rgba(255,255,255,${(Math.random() * streakAlpha).toFixed(3)})`
         : `rgba(0,0,0,${(Math.random() * streakAlpha * 1.4).toFixed(3)})`;
-      ctx.lineWidth = Math.random() > 0.85 ? 1.5 : 0.7;
+      ctx.lineWidth = Math.random() > 0.85 ? 1.2 : 0.7;
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(x + len, y);
@@ -50,13 +50,13 @@ export function createBrushedMetalTexture(baseHex = '#1d1819', streakAlpha = 0.0
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 2;
   return tex;
 }
 
 /** Soft radial glow texture used for LED halos and volumetric light washes */
 export function createGlowTexture(inner = 'rgba(255,58,69,0.9)', mid = 'rgba(217,20,30,0.34)'): THREE.CanvasTexture {
-  const size = 256;
+  const size = 128;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -77,7 +77,7 @@ export function createGlowTexture(inner = 'rgba(255,58,69,0.9)', mid = 'rgba(217
 
 /** Generates a crisp technical drafting blueprint grid texture */
 export function createBlueprintGridTexture(isDark = true): THREE.CanvasTexture {
-  const size = 512;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -458,19 +458,17 @@ export function createJmdSignAssembly(isDark = true): JmdSignAssembly {
       bevelEnabled: true,
       bevelThickness: 0.03,
       bevelSize: 0.03,
-      bevelSegments: 3,
-      curveSegments: 8,
+      bevelSegments: 2,
+      curveSegments: 6,
     }),
   );
   plateGeo.translate(0, 0, -0.07);
   const plateMesh = new THREE.Mesh(plateGeo, materials.plate);
-  plateMesh.castShadow = true;
-  plateMesh.receiveShadow = true;
   backplateGroup.add(plateMesh);
 
   // Subtle recessed metallic perimeter bezel line
   const innerRimPts = createChamferedPlateShape(plateWidth - 0.18, plateHeight - 0.18, chamfer * 0.85)
-    .getSpacedPoints(120)
+    .getSpacedPoints(64)
     .map((p) => new THREE.Vector3(p.x, p.y, 0.105));
   const innerRimGeo = track(new THREE.BufferGeometry().setFromPoints(innerRimPts));
   const innerRimMat = new THREE.LineBasicMaterial({
@@ -484,9 +482,9 @@ export function createJmdSignAssembly(isDark = true): JmdSignAssembly {
 
   // Corner brushed-chrome mounting standoffs
   const standoffsGroup = new THREE.Group();
-  const studGeo = track(new THREE.CylinderGeometry(0.085, 0.085, 0.34, 24));
+  const studGeo = track(new THREE.CylinderGeometry(0.085, 0.085, 0.34, 16));
   studGeo.rotateX(Math.PI / 2);
-  const capGeo = track(new THREE.CylinderGeometry(0.115, 0.115, 0.06, 24));
+  const capGeo = track(new THREE.CylinderGeometry(0.115, 0.115, 0.06, 16));
   capGeo.rotateX(Math.PI / 2);
   const sx = plateWidth / 2 - 0.42;
   const sy = plateHeight / 2 - 0.42;
@@ -577,14 +575,12 @@ export function createJmdSignAssembly(isDark = true): JmdSignAssembly {
         bevelEnabled: true,
         bevelThickness: 0.028,
         bevelSize: 0.022,
-        bevelSegments: 2,
-        curveSegments: 12,
+        bevelSegments: 1,
+        curveSegments: 8,
       }),
     );
     const mesh = new THREE.Mesh(geo, [faceMat, materials.sideReturn]);
     mesh.position.z = 0.26;
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
     lettersGroup.add(mesh);
 
     // CAD Wireframe contour matching the exact letter edge
